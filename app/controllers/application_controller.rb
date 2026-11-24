@@ -4,8 +4,7 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
-
-  before_action :require_admin
+  before_action :require_login
   helper_method :current_user, :logged_in?
 
   private
@@ -21,12 +20,6 @@ class ApplicationController < ActionController::Base
   def require_login
     unless logged_in?
       redirect_to root_path, alert: "You must be logged in to access this page."
-    end
-  end
-
-  def require_admin
-    unless logged_in? && current_user.admin?
-      redirect_to root_path, alert: "You must be an admin to access this page."
     end
   end
 end

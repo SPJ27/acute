@@ -10,8 +10,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root "landing#index"
-  resources :home, only: [ :index ]
+  root "home#index"
   get    "/auth/:provider/callback", to: "omniauth_callbacks#create"
   get    "/auth/failure",            to: "omniauth_callbacks#failure"
   delete "/logout",                  to: "sessions#destroy", as: :logout

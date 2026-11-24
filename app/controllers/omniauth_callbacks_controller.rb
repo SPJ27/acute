@@ -1,12 +1,20 @@
 class OmniauthCallbacksController < ApplicationController
+  skip_before_action :require_login, only: [ :create, :failure ]
+
   def create
     auth = request.env["omniauth.auth"]
-    user = User.from_omniauth(auth)
+    slack_id = auth.info.slack_id
 
-    reset_session
-    session[:user_id] = user.id
+    user = User.find_by(slack_id: slack_id)
 
-    redirect_to root_path, notice: "Signed in as #{user.name}."
+    if user.nil?
+      reset_session
+      redirect_to root_path, alert: "Sign in failed: Permission denied. You are not authorized to access this application."
+    else
+      reset_session
+      session[:user_id] = user.id
+      redirect_to root_path, notice: "Signed in successfully."
+    end
   end
 
   def failure
