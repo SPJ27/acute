@@ -1,6 +1,7 @@
 <% if logged_in? %>
     <h1><%= current_user.name %></h1>
     <h4><%= current_user.slack_id %></h4>
+    <%= button_to "Admin" if current_user.admin?%>
 <% else %>
     <%= button_to "Sign In", "/auth/hack_club", method: :post, data: { turbo: false } %>
 <% end %>
