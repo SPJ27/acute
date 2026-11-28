@@ -14,4 +14,8 @@ Rails.application.routes.draw do
   get    "/auth/:provider/callback", to: "omniauth_callbacks#create"
   get    "/auth/failure",            to: "omniauth_callbacks#failure"
   delete "/logout",                  to: "sessions#destroy", as: :logout
+
+  namespace :api do
+    resources :ships, only: [ :create, :update, :index ]
+  end
 end

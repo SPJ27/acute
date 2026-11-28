@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  github: MyString
+  hackatime: MyString
+  manual_status: MyString
+  automated_review: MyString
+  justificatiom: MyString
+  adjusted_time: 1
+  audit_note: MyString
+  ai_declaration: MyString
+
+two:
+  name: MyString
+  github: MyString
+  hackatime: MyString
+  manual_status: MyString
+  automated_review: MyString
+  justificatiom: MyString
+  adjusted_time: 1
+  audit_note: MyString
+  ai_declaration: MyString
