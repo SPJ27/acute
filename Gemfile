@@ -75,3 +75,8 @@ gem "tailwindcss-rails", "~> 4.7"
 gem "faraday", "~> 2.15"
 
 gem "slack-ruby-client", "~> 3.4"
+
+
+gem "inertia_rails", "~> 3.24"
+
+gem "vite_rails", "~> 3.11"
