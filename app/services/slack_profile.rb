@@ -1,10 +1,12 @@
 class SlackProfile
-  def initialize
-    @client = Slack::Web::Client.new
-  end
+  def self.fetch(slack_id)
+    client = Slack::Web::Client.new(token: ENV.fetch("SLACK_USER_TOKEN"))
+    profile = client.users_profile_get(user: slack_id).profile
 
-  def get_profile(slack_id)
-    user = @client.users_profile_get(user: slack_id).profile
-    { "real_name"=>user.real_name, "display_name"=>user.display_name, "profile_picture"=>user.image_original }
+    {
+      "real_name"       => profile.real_name,
+      "display_name"    => profile.display_name,
+      "profile_picture" => profile.image_original
+    }
   end
 end
