@@ -7,6 +7,8 @@ class OmniauthCallbacksController < ApplicationController
 
     user = User.find_by(slack_id: slack_id)
 
+    # if 
+
     if user.nil?
       reset_session
       redirect_to root_path, alert: "Sign in failed: Permission denied. You are not authorized to access this application."

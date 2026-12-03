@@ -1,0 +1,2 @@
+class Flipper < ApplicationRecord
+end

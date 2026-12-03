@@ -10,7 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_031859) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_045252) do
+  create_table "flippers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "description", null: false
+    t.boolean "enabled", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "ships", force: :cascade do |t|
     t.string "name"
     t.string "description"
