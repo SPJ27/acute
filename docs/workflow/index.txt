@@ -1,0 +1,5 @@
+1. Go through the repo, index all of the files in the repo, and ask the llm to fetch the important files
+2. Send along the contents of each file, and pass hackatime tracked time
+3. llm writes the justifications, and sends over the deflated time (pass on ysws review guideline)
+4. set the automated_review to the decision, manual decision to pending, audit note and public justification to the agent generated
+5. see the projects by pending category, and show the justifications. override them if needed

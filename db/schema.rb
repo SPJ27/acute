@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_025847) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_031859) do
   create_table "ships", force: :cascade do |t|
     t.string "name"
     t.string "description"
@@ -42,5 +42,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_025847) do
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false, null: false
     t.string "name"
+    t.string "real_name"
+    t.string "display_name"
+    t.string "profile_picture"
   end
 end

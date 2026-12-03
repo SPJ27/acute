@@ -19,7 +19,8 @@ Rails.application.routes.draw do
   root "review#index"
   get    "/auth/:provider/callback", to: "omniauth_callbacks#create"
   get    "/auth/failure",            to: "omniauth_callbacks#failure"
-  delete "/logout",                  to: "sessions#destroy", as: :logout
+  get "/logout",                  to: "sessions#index", as: :logout
+  get "/login",                   to: "sessions#new", as: :login
 
   resources :review, only: [ :show, :update ]
   namespace :api do
