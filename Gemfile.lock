@@ -139,6 +139,20 @@ GEM
     ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
+    flipper (1.5.1)
+      concurrent-ruby (< 2)
+      logger (< 2)
+      pstore (< 1)
+    flipper-active_record (1.5.1)
+      activerecord (>= 4.2, < 9)
+      flipper (~> 1.5.1)
+    flipper-ui (1.5.1)
+      erubi (>= 1.0.0, < 2.0.0)
+      flipper (~> 1.5.1)
+      rack (>= 1.4, < 4)
+      rack-protection (>= 1.5.3, < 5.0.0)
+      rack-session (>= 1.0.2, < 3.0.0)
+      sanitize (< 8)
     fugit (1.14.0)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
@@ -280,6 +294,7 @@ GEM
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
+    pstore (0.3.0)
     public_suffix (7.0.5)
     puma (8.1.2)
       nio4r (~> 2.0)
@@ -378,6 +393,9 @@ GEM
       ffi (~> 1.12)
       logger
     rubyzip (3.7.0)
+    sanitize (7.0.2)
+      crass (~> 1.0.8)
+      nokogiri (>= 1.19.7)
     securerandom (0.4.1)
     selenium-webdriver (4.54.0)
       base64 (~> 0.2)
@@ -493,6 +511,9 @@ DEPENDENCIES
   debug
   dotenv-rails
   faraday (~> 2.15)
+  flipper (~> 1.5)
+  flipper-active_record (~> 1.5)
+  flipper-ui (~> 1.5)
   image_processing (~> 1.2)
   importmap-rails
   inertia_rails (~> 3.24)

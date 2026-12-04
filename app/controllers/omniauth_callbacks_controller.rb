@@ -5,13 +5,15 @@ class OmniauthCallbacksController < ApplicationController
     auth = request.env["omniauth.auth"]
     slack_id = auth.info.slack_id
 
-    user = User.find_by(slack_id: slack_id)
-
-    # if 
+    user = if Flipper.enabled?(:auth_check)
+      User.find_by(slack_id: slack_id)
+    else
+      User.find_or_create_by(slack_id: slack_id)
+    end
 
     if user.nil?
       reset_session
-      redirect_to root_path, alert: "Sign in failed: Permission denied. You are not authorized to access this application."
+      redirect_to login_path, alert: "Sign in failed: Permission denied. You are not authorized to access this application."
     else
       profile = SlackProfile.fetch(slack_id)
       user.update(profile)

@@ -80,3 +80,7 @@ gem "slack-ruby-client", "~> 3.4"
 gem "inertia_rails", "~> 3.24"
 
 gem "vite_rails", "~> 3.11"
+
+gem "flipper", "~> 1.5"
+gem "flipper-active_record", "~> 1.5"
+gem "flipper-ui", "~> 1.5"
