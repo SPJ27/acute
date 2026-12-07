@@ -15,12 +15,17 @@ module Api
 
     def index
       ship = Ship.find_by(external_id: params[:id])
-      puts "Ship found: #{ship.inspect}" if ship.present?
-      if ship.present?
-        render json: { manual_verification_status: ship.manual_verification_status, public_justification: ship.public_justification, adjusted_time: ship.adjusted_time, internal_audit_note: ship.internal_audit_note, manual_verification_completed_at: ship.manual_verification_completed_at }
-      else
-        render json: { error: "Ship not found" }, status: :not_found
-      end
+      return render json: { error: "Ship not found" }, status: :not_found unless ship
+
+      payload = {
+        manual_verification_status: ship.manual_verification_status,
+        public_justification: ship.public_justification,
+        adjusted_time: ship.adjusted_time,
+        manual_verification_completed_at: ship.manual_verification_completed_at
+      }
+
+      payload[:internal_audit_note] = ship.internal_audit_note if params[:include_internal_audit_note] == "true"
+      render json: payload
     end
 
     private
