@@ -20,6 +20,7 @@ class ReviewController < ApplicationController
         name: ship.name,
         description: ship.description,
         thumbnail_url: ship.thumbnail_url,
+        automated_review_status: ship.automated_review_status,
         manual_verification_status: ship.manual_verification_status,
         display_name: profile&.dig("display_name").presence || profile&.dig("real_name").presence || ship.user_name,
     profile_picture: profile&.dig("profile_picture")

@@ -35,8 +35,9 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
               <th className="px-5 py-3 font-medium">Ship Name</th>
               <th className="px-5 py-3 font-medium">User</th>
 
-              <th className="px-5 py-3 font-medium">Ship Description</th>
-              <th className="px-5 py-3 font-medium">Status</th>
+              {/* <th className="px-5 py-3 font-medium">Ship Description</th> */}
+              <th className="px-5 py-3 font-medium">Manual Verification Status</th>
+              <th className="px-5 py-3 font-medium">Automated Status</th>
             </tr>
           </thead>
           <tbody className="text-hc-foreground">
@@ -65,11 +66,16 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
                   {ship.display_name}
                   </div>
                 </td>
-                <td className="px-5 py-3 text-[#81818a]">
-                  {ship.description.substring(0, 100)}...
+                {/* <td className="px-5 py-3 text-[#81818a]">
+                  {ship.description.substring(0, 30)}...
+                </td> */}
+                <td className="px-5 py-3">
+                  <hc-badge
+                  color={ship.manual_verification_status === 'pending' ? 'yellow' : ship.manual_verification_status === 'approved' ? 'green' :  ship.manual_verification_status === 'pending_automated' ? 'cyan' : 'red'}
+                  >{ship.manual_verification_status}</hc-badge>
                 </td>
                 <td className="px-5 py-3">
-                  <hc-badge>{ship.manual_verification_status}</hc-badge>
+                  <hc-badge color={ship.automated_review_status === 'pending' ? 'yellow' : ship.automated_review_status === 'approved' ? 'green' : 'red'}>{ship.automated_review_status}</hc-badge>
                 </td>
               </tr>
             ))}
