@@ -42,11 +42,20 @@
   </head>
 
   <body class='h-screen'>
-    <% flash.each do |type, message| %>
-      <div class="flash flash--<%= type %>">
-        <%= message %>
-      </div>
-    <% end %>
+    <% if flash.any? %>
+    <div id="flash-stack"
+         class="fixed top-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 pointer-events-none">
+      <% flash.each do |type, message| %>
+        <hc-callout heading="<%= type.to_s.humanize %>" class="pointer-events-auto shadow-raised">
+          <%= message %>
+        </hc-callout>
+      <% end %>
+    </div>
+
+    <script>
+      setTimeout(() => document.getElementById("flash-stack")?.remove(), 5000)
+    </script>
+  <% end %>
     <%= yield %>
   </body>
 </html>

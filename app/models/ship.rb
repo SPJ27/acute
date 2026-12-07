@@ -35,5 +35,5 @@ class Ship < ApplicationRecord
   #  "created_at"
   #  "updated_at"
 
-  validates :name, :description, :github_url, :hackatime_projects, :external_id, presence: true
+  validates :name, :description, :github_url, :demo_url, :hackatime_projects, :external_id, :thumbnail_url, :slack_id, presence: true
 end

@@ -27,6 +27,62 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
           className="rounded-full"
         />
       </hc-nav>
+      
+      <div className="mx-auto border border-(--hc-border) mt-8 w-full max-w-7xl overflow-hidden rounded-lg bg-hc-surface shadow-raised">
+        <table className="w-full  text-left">
+          <thead className="text-sm bg-(--hc-surface) text-(--hc-foreground)">
+            <tr className="">
+              <th className="px-5 py-3 font-medium">Ship Name</th>
+              <th className="px-5 py-3 font-medium">User</th>
+
+              <th className="px-5 py-3 font-medium">Ship Description</th>
+              <th className="px-5 py-3 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody className="text-hc-foreground">
+            {ships.map((ship) => (
+              <tr
+                key={ship.id}
+                className="border-b border-(--hc-border) last:border-0 hover:bg-hc-muted/5"
+              >
+                <td className="px-5 py-3 flex gap-2">
+                  <img
+                    src={ship.thumbnail_url}
+                    alt={ship.name}
+                    width={32}
+                    className=""
+                  />
+                  {ship.name}
+                </td>
+                <td className="px-5 py-3  gap-2">
+                  <div className="flex gap-2">
+                  <img
+                    src={ship.profile_picture}
+                    height={30}
+                    width={30}
+                    className="rounded-full"
+                  />
+                  {ship.display_name}
+                  </div>
+                </td>
+                <td className="px-5 py-3 text-[#81818a]">
+                  {ship.description.substring(0, 100)}...
+                </td>
+                <td className="px-5 py-3">
+                  <hc-badge>{ship.manual_verification_status}</hc-badge>
+                </td>
+              </tr>
+            ))}
+            {ships.length === 0 && (
+              <tr>
+                <td colSpan={2} className="px-5 py-8 text-center text-hc-muted">
+                  No ships yet.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 };
