@@ -25,7 +25,9 @@ class Ship < ApplicationRecord
   # OPTIONAL FIELDS
 
   #  "hackatime_projects"
-  #  "original_time"
+  #  "hackatime_token"
+  #  hackatime_start_date
+  #  hackatime_end_date
 
   # INTERNAL FIELDS
 
@@ -34,6 +36,11 @@ class Ship < ApplicationRecord
   #  "automated_review_status"
   #  "created_at"
   #  "updated_at"
+  #  ai_coding
+  #  human_coding
+  #  original_time
+  #  time_spent_per_file
+
 
   validates :name, :description, :github_url, :demo_url, :hackatime_projects, :external_id, :thumbnail_url, :slack_id, presence: true
 end

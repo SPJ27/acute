@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_075645) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_104733) do
   create_table "flipper_features", force: :cascade do |t|
     t.string "key", null: false
     t.datetime "created_at", null: false
@@ -58,6 +58,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_075645) do
     t.string "email", default: "", null: false
     t.string "slack_id", default: "", null: false
     t.string "thumbnail_url", default: "", null: false
+    t.string "hackatime_token"
+    t.string "ai_coding"
+    t.string "human_coding"
+    t.json "time_spent_per_file"
+    t.integer "hackatime_start_date"
+    t.integer "hackatime_end_date"
   end
 
   create_table "users", force: :cascade do |t|

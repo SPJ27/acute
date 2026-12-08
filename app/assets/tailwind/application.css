@@ -1,1 +1,14 @@
 @import "tailwindcss";
+@keyframes hc-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hc-reveal {
+  animation: hc-rise var(--hc-duration-slow) var(--hc-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-reveal { animation: none; }
+}

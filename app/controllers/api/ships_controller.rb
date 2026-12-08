@@ -35,15 +35,16 @@ module Api
         ship: [
           :name,
           :description,
+          :demo_url,
           :github_url,
           :external_id,
           :user_name,
           :email,
           :slack_id,
-          :demo_url,
           :thumbnail_url,
           :ai_declaration,
-          hackatime_projects: []
+          hackatime_projects: [],
+          hackatime_token: ""
         ]
       )
     end

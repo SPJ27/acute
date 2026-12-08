@@ -32,6 +32,7 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
         <table className="w-full  text-left">
           <thead className="text-sm bg-(--hc-surface) text-(--hc-foreground)">
             <tr className="">
+              <th className="px-5 py-3 font-medium">ID</th>
               <th className="px-5 py-3 font-medium">Ship Name</th>
               <th className="px-5 py-3 font-medium">User</th>
 
@@ -46,15 +47,17 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
                 key={ship.id}
                 className="border-b border-(--hc-border) last:border-0 hover:bg-hc-muted/5"
               >
-                <td className="px-5 py-3 flex gap-2">
+                <td className="px-5 py-3 gap-2">
+                  {ship.id}
+                </td>
+                <a className="px-5 py-3 flex gap-2 no-underline" style={{ textDecoration: 'none' }} href={`/review/${ship.id}`}>
                   <img
                     src={ship.thumbnail_url}
                     alt={ship.name}
                     width={32}
-                    className=""
                   />
                   {ship.name}
-                </td>
+                </a>
                 <td className="px-5 py-3  gap-2">
                   <div className="flex gap-2">
                   <img
