@@ -43,8 +43,11 @@ module Api
           :slack_id,
           :thumbnail_url,
           :ai_declaration,
-          hackatime_projects: [],
-          hackatime_token: ""
+          :hackatime_token,
+          :hackatime_start_date,
+          :hackatime_end_date,
+          { hackatime_projects: [] }
+
         ]
       )
     end
