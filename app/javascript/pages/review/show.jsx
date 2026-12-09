@@ -1,13 +1,73 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 const reveal = (i) => ({ "--i": i });
+
+const num = (v) => {
+  const n = Number(typeof v === "object" && v !== null ? v.hours : v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+const fmt = (v) => parseFloat(num(v).toPrecision(12));
+
+const pct = (v) => parseFloat(num(v).toFixed(2));
 
 const buttonClass =
   "bg-(--hc-surface) text-(--hc-foreground) border border-(--hc-border) flex-1 py-1.5 px-3 flex gap-1.5 items-center justify-center rounded-md text-sm no-underline " +
   "transition-[background-color,transform] duration-(--hc-duration-base) ease-(--hc-ease-out) " +
   "hover:bg-(--hc-surface-hover) motion-safe:active:translate-y-0";
 
+const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
+  const ai = num(aiRaw);
+  const human = num(humanRaw);
+
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const total = ai + human;
+  if (!total) return null;
+
+  const aiPct = (ai / total) * 100;
+  const humanPct = 100 - aiPct;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        role="img"
+        aria-label={`${pct(humanPct)}% human coding, ${pct(aiPct)}% AI coding`}
+        className="flex h-3 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)"
+      >
+        <div
+          className="h-full bg-(--hc-blue) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
+          style={{ width: ready ? `${humanPct}%` : 0 }}
+        />
+        <div
+          className="h-full bg-(--hc-red) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
+          style={{ width: ready ? `${aiPct}%` : 0 }}
+        />
+      </div>
+
+      <div className="flex justify-between text-sm text-(--hc-muted)">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-blue)" />
+          Human {pct(humanPct)}% · {fmt(human)}h
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-red)" />
+          AI {pct(aiPct)}% · {fmt(ai)}h
+        </span>
+      </div>
+    </div>
+  );
+};
+
 const Show = ({ ship, user }) => {
+  // Use tracked hours so the header matches the bar; fall back to original_time
+  const tracked = num(ship.human_coding) + num(ship.ai_coding);
+  const totalHours = tracked || num(ship.original_time);
+
   return (
     <div className="mx-auto flex w-full gap-8 px-4 py-8">
       <hc-section className="flex-1">
@@ -52,12 +112,24 @@ const Show = ({ ship, user }) => {
               </a>
             </div>
 
-            <hr className="hc-reveal my-2" style={reveal(6)} />
+            <hr className="hc-reveal m-0" style={reveal(6)} />
 
             <div className="hc-reveal flex flex-col gap-1.5" style={reveal(7)}>
               <hc-heading level="5">AI Declaration</hc-heading>
               <p className="text-sm text-(--hc-muted)">{ship.ai_declaration}</p>
             </div>
+
+            {totalHours > 0 && (
+              <>
+                <hr className="hc-reveal m-0" style={reveal(8)} />
+
+                <div className="hc-reveal flex flex-col gap-2" style={reveal(9)}>
+                  <hc-heading level="5">Time Spent</hc-heading>
+                  <p className="text-sm text-(--hc-muted)">{fmt(totalHours)} hours total</p>
+                  <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
+                </div>
+              </>
+            )}
           </div>
         </div>
       </hc-section>

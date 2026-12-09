@@ -6,7 +6,7 @@ class ReviewProjectsJob < ApplicationJob
     ship = Ship.find(ship_id)
 
     hackatime_client = HackatimeClient.new(token: ship.hackatime_token)
-    hackatime_data = hackatime_client.ai_usage(start_date: "2026-10-01", projects: [ "acute", "kinetic" ])
+    hackatime_data = hackatime_client.ai_usage(start_date: "2026-10-01", projects: JSON.parse(ship.hackatime_projects))
     data = hackatime_data.body
 
     ship.update(

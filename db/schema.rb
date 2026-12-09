@@ -59,8 +59,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104733) do
     t.string "slack_id", default: "", null: false
     t.string "thumbnail_url", default: "", null: false
     t.string "hackatime_token"
-    t.string "ai_coding"
-    t.string "human_coding"
+    t.integer "ai_coding"
+    t.integer "human_coding"
     t.json "time_spent_per_file"
     t.integer "hackatime_start_date"
     t.integer "hackatime_end_date"
