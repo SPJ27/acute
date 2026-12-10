@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { CommitTable } from "../../components/CommitsTable";
 
 const reveal = (i) => ({ "--i": i });
 
@@ -16,7 +17,7 @@ const buttonClass =
   "transition-[background-color,transform] duration-(--hc-duration-base) ease-(--hc-ease-out) " +
   "hover:bg-(--hc-surface-hover) motion-safe:active:translate-y-0";
 
-const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
+const UsageBar = ({ ai: aiRaw, human: humanRaw,  }) => {
   const ai = num(aiRaw);
   const human = num(humanRaw);
 
@@ -63,14 +64,13 @@ const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
   );
 };
 
-const Show = ({ ship, user }) => {
-  // Use tracked hours so the header matches the bar; fall back to original_time
+const Show = ({ ship, user, github_data }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
 
   return (
-    <div className="mx-auto flex w-full gap-8 px-4 py-8">
-      <hc-section className="flex-1">
+    <div className="mx-auto flex w-full flex-col py-8 lg:flex-row">
+      <hc-section className="min-w-0 lg:flex-4">
         <div className="flex flex-col gap-4">
           <hc-kicker className="hc-reveal" style={reveal(0)}>Reviewing</hc-kicker>
 
@@ -121,9 +121,8 @@ const Show = ({ ship, user }) => {
 
             {totalHours > 0 && (
               <>
-                <hr className="hc-reveal m-0" style={reveal(8)} />
 
-                <div className="hc-reveal flex flex-col gap-2" style={reveal(9)}>
+                <div className="hc-reveal mt-3 flex flex-col gap-1" style={reveal(9)}>
                   <hc-heading level="5">Time Spent</hc-heading>
                   <p className="text-sm text-(--hc-muted)">{fmt(totalHours)} hours total</p>
                   <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
@@ -134,11 +133,13 @@ const Show = ({ ship, user }) => {
         </div>
       </hc-section>
 
-      <hc-section className="flex-1 bg-amber-50">
-        hello
-      </hc-section>
+      <hc-section className="min-w-0 lg:flex-6">
+  <div className="flex flex-col gap-3">
+    <hc-heading level="5">Commits ({github_data.length})</hc-heading>
+    <CommitTable commits={github_data} />
+  </div>
+</hc-section>
     </div>
   );
-};
-
+}
 export default Show;
