@@ -12,12 +12,19 @@ class HackatimeClient
     end
   end
 
-  def ai_usage(start_date:, projects:)
+  def ai_usage(start_date:, end_date:, projects:)
     @connection.post("/api/ai-usage") do |req|
       req.body = {
-        start_date: start_date,
+        start_date: iso(start_date),
+        end_date: iso(end_date),
         projects: projects
       }
     end
+  end
+
+  private
+
+  def iso(value)
+    value.respond_to?(:getutc) ? value.getutc.iso8601(3) : value
   end
 end

@@ -135,8 +135,8 @@ const Show = ({ ship, user, github_data }) => {
 
       <hc-section className="min-w-0 lg:flex-6">
   <div className="flex flex-col gap-3">
-    <hc-heading level="5">Commits ({github_data.length})</hc-heading>
-    <CommitTable commits={github_data} />
+    <hc-heading level="5">Commits ({ship.commits.length})</hc-heading>
+    {ship.commits.length > 0 && <CommitTable commits={ship.commits} />}
   </div>
 </hc-section>
     </div>

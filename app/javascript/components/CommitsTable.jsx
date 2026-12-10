@@ -5,6 +5,39 @@ const exactTime = (iso) => {
     : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
 };
 
+const formatDuration = (seconds) => {
+  const total = Math.round(Number(seconds));
+  if (!Number.isFinite(total) || total < 0) return "—";
+  if (total === 0) return "0s";
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+  if (m > 0) return s ? `${m}m ${s}s` : `${m}m`;
+  return `${s}s`;
+};
+
+const TimeBadge = ({ human, ai }) => {
+  const known = human != null && ai != null;
+  const h = Number(human) || 0;
+  const a = Number(ai) || 0;
+  const total = h + a;
+  const label = known
+    ? `Human ${formatDuration(h)} · AI ${formatDuration(a)}`
+    : "Time not available";
+
+  return (
+    <span
+      title={label}
+      aria-label={label}
+      className="inline-flex items-center gap-1.5 rounded-full border border-(--hc-border) bg-(--hc-surface) px-2 py-0.5 text-xs leading-none tabular-nums text-(--hc-foreground)"
+    >
+      
+      {known ? formatDuration(total) : "—"}
+    </span>
+  );
+};
+
 export const CommitTable = ({ commits }) => {
   if (commits.length === 0) {
     return (
@@ -15,7 +48,7 @@ export const CommitTable = ({ commits }) => {
   }
 
   return (
-    <ul className="m-0 max-h-[70vh] px-2 list-none divide-y divide-(--hc-border) overflow-auto rounded-md border border-(--hc-border) p-0">
+    <ul className="m-0 max-h-[70vh] px-2.5 list-none divide-y divide-(--hc-border) overflow-auto rounded-md border border-(--hc-border) p-0">
       {commits.map((c) => (
         <li
           key={c.sha}
@@ -26,7 +59,7 @@ export const CommitTable = ({ commits }) => {
               href={c.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs leading-snug! underline-none"
+              className="font-mono text-xs leading-snug!"
               style={{ textDecoration: "none" }}
             >
               {c.sha.slice(0, 7)}
@@ -34,8 +67,10 @@ export const CommitTable = ({ commits }) => {
             <p className="m-0! min-w-0 text-sm leading-snug! wrap-break-word text-(--hc-foreground)">
               {c.message}
             </p>
-            <span className="whitespace-nowrap font-mono text-xs leading-snug! tabular-nums text-(--hc-muted)">
-              <span className="text-green-700">+{c.additions ?? 0}</span> <span className="text-red-500">-{c.deletions ?? 0}</span>
+            <span className="flex items-center gap-2.5 whitespace-nowrap font-mono text-xs leading-snug! tabular-nums">
+              <TimeBadge human={c.human_seconds} ai={c.ai_seconds} />
+              <span className="text-green-700">+{c.additions ?? 0}</span>
+              <span className="text-red-500">-{c.deletions ?? 0}</span>
             </span>
           </div>
 
