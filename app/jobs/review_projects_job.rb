@@ -19,13 +19,21 @@ class ReviewProjectsJob < ApplicationJob
     commits = fetch_commits(ship, start_time, end_time)
     commits = attach_time(commits, hackatime_client, projects, start_time)
 
+    commits_original_time = commits.sum { |c| c["total_seconds"].to_i }
+    commits_adjusted_time = commits.sum { |c| c["adjusted_seconds"].to_i }
+    time_removed = commits_original_time - commits_adjusted_time
+
     ship.update!(
       original_time: data["total"]["hours"],
       human_coding: data["human_coding"]["hours"],
       ai_coding: data["ai_coding"]["hours"],
       time_spent_per_file: data["files"],
       hackatime_token: nil,
-      commits: commits
+      commits: commits,
+      adjusted_time: commits_adjusted_time / 3600.0,
+      internal_audit_note: "Coding time for each commit was limited to a maximum of 3 hours. #{(time_removed / 3600.0).round(2)} hours were removed from the total coding time due to this adjustment.",
+      automated_review_completed_at: Time.now.utc,
+      automated_review_status: "completed"
     )
 
     Rails.logger.info("Reviewed projects for ship #{ship_id}: #{commits.size} commits")
@@ -37,18 +45,23 @@ class ReviewProjectsJob < ApplicationJob
     GithubCommits.fetch(ship.github_url, since: start_time)
                  .map { |c| c.merge(committed_at: Time.iso8601(c[:committed_at])) }
                  .select { |c| c[:committed_at] <= end_time }
-                 .sort_by { |c| [ c[:committed_at], c[:sha] ] }
+                 .sort_by { |c| [c[:committed_at], c[:sha]] }
   end
 
   def attach_time(commits, client, projects, start_time)
     previous = nil
 
     commits.map do |c|
-      to   = c[:committed_at]
-      from = previous ? previous + Rational(1, 1000) : start_time
+      to = c[:committed_at]
+      from = previous || start_time
       previous = to
 
       seconds = interval_seconds(client, projects, from, to)
+
+      human = seconds&.fetch(:human)&.to_i
+      ai = seconds&.fetch(:ai)&.to_i
+
+      total = human && ai ? human + ai : nil
 
       {
         "sha" => c[:sha],
@@ -58,8 +71,10 @@ class ReviewProjectsJob < ApplicationJob
         "committed_at" => to.utc.iso8601(3),
         "additions" => c[:additions],
         "deletions" => c[:deletions],
-        "human_seconds" => seconds&.fetch(:human),
-        "ai_seconds" => seconds&.fetch(:ai),
+        "human_seconds" => human,
+        "ai_seconds" => ai,
+        "total_seconds" => total,
+        "adjusted_seconds" => total ? [10_800, total].min : nil,
         "author_avatar_url" => c[:author_avatar_url]
       }
     end
@@ -67,13 +82,17 @@ class ReviewProjectsJob < ApplicationJob
 
   def interval_seconds(client, projects, from, to)
     return { human: 0, ai: 0 } if from >= to
+
     body = client.ai_usage(
       start_date: from.utc.iso8601(3),
       end_date: to.utc.iso8601(3),
       projects: projects
     ).body
 
-    { human: body.dig("human_coding", "seconds"), ai: body.dig("ai_coding", "seconds") }
+    {
+      human: body.dig("human_coding", "seconds"),
+      ai: body.dig("ai_coding", "seconds")
+    }
   rescue StandardError => e
     Rails.logger.warn("Hackatime interval #{from.iso8601}..#{to.iso8601} failed: #{e.class}: #{e.message}")
     nil

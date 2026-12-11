@@ -44,8 +44,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104733) do
     t.string "manual_verification_status", default: "pending_automated", null: false
     t.string "automated_review_status", default: "pending", null: false
     t.string "public_justification"
-    t.integer "adjusted_time", default: 0, null: false
-    t.integer "original_time", default: 0, null: false
+    t.float "adjusted_time", default: 0.0
+    t.float "original_time", default: 0.0
     t.string "internal_audit_note", default: "", null: false
     t.string "ai_declaration"
     t.datetime "automated_review_completed_at"
@@ -59,8 +59,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104733) do
     t.string "slack_id", default: "", null: false
     t.string "thumbnail_url", default: "", null: false
     t.string "hackatime_token"
-    t.integer "ai_coding"
-    t.integer "human_coding"
+    t.float "ai_coding"
+    t.float "human_coding"
     t.json "time_spent_per_file"
     t.datetime "hackatime_start_date"
     t.datetime "hackatime_end_date"

@@ -17,7 +17,7 @@ const buttonClass =
   "transition-[background-color,transform] duration-(--hc-duration-base) ease-(--hc-ease-out) " +
   "hover:bg-(--hc-surface-hover) motion-safe:active:translate-y-0";
 
-const UsageBar = ({ ai: aiRaw, human: humanRaw,  }) => {
+const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
   const ai = num(aiRaw);
   const human = num(humanRaw);
 
@@ -64,15 +64,17 @@ const UsageBar = ({ ai: aiRaw, human: humanRaw,  }) => {
   );
 };
 
-const Show = ({ ship, user, github_data }) => {
+const Show = ({ ship, user }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
 
   return (
-    <div className="mx-auto flex w-full flex-col py-8 lg:flex-row">
-      <hc-section className="min-w-0 lg:flex-4">
+    <div className="mx-auto flex w-full flex-col py-12 lg:h-dvh lg:flex-row">
+      <hc-section className="min-h-0 min-w-0 lg:flex-4 lg:overflow-y-auto">
         <div className="flex flex-col gap-4">
-          <hc-kicker className="hc-reveal" style={reveal(0)}>Reviewing</hc-kicker>
+          <hc-kicker className="hc-reveal" style={reveal(0)}>
+            Reviewing
+          </hc-kicker>
 
           <img
             src={ship.thumbnail_url}
@@ -86,7 +88,10 @@ const Show = ({ ship, user, github_data }) => {
               {ship.name}
             </hc-heading>
 
-            <p className="hc-reveal text-sm text-(--hc-muted) flex items-center gap-2" style={reveal(3)}>
+            <p
+              className="hc-reveal text-sm text-(--hc-muted) flex items-center gap-2"
+              style={reveal(3)}
+            >
               <img
                 src={ship.profile_picture}
                 alt={ship.display_name}
@@ -95,18 +100,31 @@ const Show = ({ ship, user, github_data }) => {
               {ship.display_name}
             </p>
 
-            <p className="hc-reveal text-base text-(--hc-muted)" style={reveal(4)}>
+            <p
+              className="hc-reveal text-base text-(--hc-muted)"
+              style={reveal(4)}
+            >
               {ship.description}
             </p>
 
             <div className="hc-reveal flex gap-2 w-full" style={reveal(5)}>
-              <a className={buttonClass} style={{ textDecoration: "none" }}
-                 href={ship.github_url} target="_blank" rel="noopener noreferrer">
+              <a
+                className={buttonClass}
+                style={{ textDecoration: "none" }}
+                href={ship.github_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <hc-icon glyph="github" size={20}></hc-icon>
                 GitHub
               </a>
-              <a className={buttonClass} style={{ textDecoration: "none" }}
-                 href={ship.demo_url} target="_blank" rel="noopener noreferrer">
+              <a
+                className={buttonClass}
+                style={{ textDecoration: "none" }}
+                href={ship.demo_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <hc-icon glyph="external" size={20}></hc-icon>
                 Demo
               </a>
@@ -121,10 +139,14 @@ const Show = ({ ship, user, github_data }) => {
 
             {totalHours > 0 && (
               <>
-
-                <div className="hc-reveal mt-3 flex flex-col gap-1" style={reveal(9)}>
+                <div
+                  className="hc-reveal mt-3 flex flex-col gap-1"
+                  style={reveal(9)}
+                >
                   <hc-heading level="5">Time Spent</hc-heading>
-                  <p className="text-sm text-(--hc-muted)">{fmt(totalHours)} hours total</p>
+                  <p className="text-sm text-(--hc-muted)">
+                    {fmt(totalHours)} hours total
+                  </p>
                   <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
                 </div>
               </>
@@ -133,13 +155,30 @@ const Show = ({ ship, user, github_data }) => {
         </div>
       </hc-section>
 
-      <hc-section className="min-w-0 lg:flex-6">
-  <div className="flex flex-col gap-3">
-    <hc-heading level="5">Commits ({ship.commits.length})</hc-heading>
-    {ship.commits.length > 0 && <CommitTable commits={ship.commits} />}
-  </div>
-</hc-section>
+      {ship.automated_review_status === "completed" && (
+        <hc-section className="min-h-0 min-w-0 lg:flex-6 ">
+          <div className="flex flex-col gap-3 lg:overflow-y-auto">
+            <hc-heading level="5">Commits ({ship.commits && ship.commits.length})</hc-heading>
+            {ship.commits && <CommitTable commits={ship.commits.sort((a, b) => new Date(b.committed_at) - new Date(a.committed_at))} />}
+          </div>
+                    <hr className="hc-reveal m-0" style={reveal(6)} />
+
+
+        <form className=" flex flex-col mb-4 gap-3">
+                    <hc-heading level="5" className="">Audit Notes</hc-heading>
+
+          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add audit notes..." style={{ fontSize: "16px", focus: "none" }} value={ship.internal_audit_note}> </textarea>
+          <hc-heading level="5" className="mt-7">Feedback</hc-heading>
+
+          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add audit notes..." style={{ fontSize: "16px", focus: "none" }} value={ship.internal_audit_note}> </textarea>
+          <div className="flex gap-3 mt-3 text-[16px] text-white">
+          <button className="text-sm bg-(--hc-green)  py-1.5 w-sm mx-auto rounded-sm hover:bg-green-500">Approve</button>
+          <button className="text-sm bg-(--hc-yellow) py-1.5 w-sm mx-auto rounded-sm hover:bg-yellow-500">Request Changes</button>
+          <button className="text-sm bg-(--hc-red) py-1.5 w-sm mx-auto rounded-sm hover:bg-red-600">Reject</button>
+          </div>
+        </form>
+      </hc-section>)}
     </div>
   );
-}
+};
 export default Show;

@@ -17,24 +17,12 @@ const formatDuration = (seconds) => {
   return `${s}s`;
 };
 
-const TimeBadge = ({ human, ai }) => {
-  const known = human != null && ai != null;
-  const h = Number(human) || 0;
-  const a = Number(ai) || 0;
-  const total = h + a;
-  const label = known
-    ? `Human ${formatDuration(h)} · AI ${formatDuration(a)}`
-    : "Time not available";
+const TimeBadge = ({ total, adjusted }) => {
 
   return (
-    <span
-      title={label}
-      aria-label={label}
-      className="inline-flex items-center gap-1.5 rounded-full border border-(--hc-border) bg-(--hc-surface) px-2 py-0.5 text-xs leading-none tabular-nums text-(--hc-foreground)"
-    >
-      
-      {known ? formatDuration(total) : "—"}
-    </span>
+    <div className="flex items-center gap-1">
+    <input type="text" value={(adjusted/3600).toFixed(1)} className="py-0 w-12 border border-(--hc-border) bg-(--hc-surface) text-xs leading-none tabular-nums focus:outline-none" />/<span>{(total/3600).toFixed(1)} hrs</span>
+  </div>
   );
 };
 
@@ -48,11 +36,11 @@ export const CommitTable = ({ commits }) => {
   }
 
   return (
-    <ul className="m-0 max-h-[70vh] px-2.5 list-none divide-y divide-(--hc-border) overflow-auto rounded-md border border-(--hc-border) p-0">
+    <ul className="m-0 max-h-[55vh] px-2.5 py-2 list-none divide-y divide-(--hc-border) overflow-auto rounded-md border border-(--hc-border) p-0">
       {commits.map((c) => (
         <li
           key={c.sha}
-          className="flex flex-col gap-1.5 px-3 py-2 transition-colors duration-(--hc-duration-fast) hover:bg-(--hc-surface-hover)"
+          className={`flex flex-col gap-1.5 px-3 py-2 transition-colors duration-(--hc-duration-fast) ${c.total_seconds > c.adjusted_seconds ? 'bg-yellow-50 hover:bg-yellow-100' : 'hover:bg-(--hc-surface-hover)'}`}
         >
           <div className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-3.5 leading-snug!">
             <a
@@ -68,9 +56,7 @@ export const CommitTable = ({ commits }) => {
               {c.message}
             </p>
             <span className="flex items-center gap-2.5 whitespace-nowrap font-mono text-xs leading-snug! tabular-nums">
-              <TimeBadge human={c.human_seconds} ai={c.ai_seconds} />
-              <span className="text-green-700">+{c.additions ?? 0}</span>
-              <span className="text-red-500">-{c.deletions ?? 0}</span>
+              <TimeBadge total={c.total_seconds} adjusted={c.adjusted_seconds} />
             </span>
           </div>
 
@@ -87,14 +73,19 @@ export const CommitTable = ({ commits }) => {
                 />
               )}
               <span className="truncate">{c.author ?? "Unknown"}</span>
-            </span>
-            <time
+              •
+              <time
               dateTime={c.committed_at}
               title={c.committed_at}
               className="whitespace-nowrap"
             >
               {exactTime(c.committed_at)}
             </time>
+            </span>
+            <span className="flex items-center gap-2.5 whitespace-nowrap font-mono text-xs leading-snug! tabular-nums">
+              <span className="text-green-700">+{c.additions ?? 0}</span>
+              <span className="text-red-500">-{c.deletions ?? 0}</span>
+            </span>
           </div>
         </li>
       ))}

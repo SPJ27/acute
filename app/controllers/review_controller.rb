@@ -23,11 +23,9 @@ class ReviewController < ApplicationController
   def show
     ship = Ship.find(params[:id])
     profile = ship.slack_id.present? ? slack_profile_for(ship.slack_id) : nil
-    github_data = GithubCommits.fetch(ship.github_url, since: ship.hackatime_start_date)
     render inertia: {
       ship: ship.as_json.merge(submitter_for(ship, profile)),
-      user: current_user_payload,
-      github_data: github_data
+      user: current_user_payload
     }
   end
 
