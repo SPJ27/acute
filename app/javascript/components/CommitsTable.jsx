@@ -40,7 +40,7 @@ export const CommitTable = ({ commits }) => {
       {commits.map((c) => (
         <li
           key={c.sha}
-          className={`flex flex-col gap-1.5 px-3 py-2 transition-colors duration-(--hc-duration-fast) ${c.total_seconds > c.adjusted_seconds ? 'bg-yellow-50 hover:bg-yellow-100' : 'hover:bg-(--hc-surface-hover)'}`}
+          className={`flex flex-col gap-1.5 px-3 py-2 transition-colors duration-(--hc-duration-fast) hover:bg-(--hc-surface-hover)`}
         >
           <div className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-3.5 leading-snug!">
             <a

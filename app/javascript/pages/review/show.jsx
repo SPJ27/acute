@@ -63,6 +63,44 @@ const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
     </div>
   );
 };
+const AdjustedBar = ({ original_time, adjusted_time }) => {
+  const original = num(original_time);
+  const adjusted = num(adjusted_time);
+
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const total = original + adjusted
+  if (!total) return null;
+
+  const awardedPts = (adjusted / total) * 100;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        role="img"
+        aria-label={`Awarded Time: ${pct(awardedPts)}%`}
+        className="flex h-3 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)"
+      >
+        <div
+          className="h-full bg-(--hc-blue) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
+          style={{ width: ready ? `${awardedPts}%` : 0 }}
+        />
+
+      </div>
+
+      <div className="flex justify-between text-sm text-(--hc-muted)">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-blue)" />
+          Awarded Time {pct(awardedPts)}% · {fmt(adjusted).toFixed(2)}h
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const Show = ({ ship, user }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
@@ -140,19 +178,34 @@ const Show = ({ ship, user }) => {
             {totalHours > 0 && (
               <>
                 <div
-                  className="hc-reveal mt-3 flex flex-col gap-1"
+                  className="hc-reveal my-3 flex flex-col"
                   style={reveal(9)}
                 >
-                  <hc-heading level="5">Time Spent</hc-heading>
-                  <p className="text-sm text-(--hc-muted)">
+                  <hc-kicker>Time Spent</hc-kicker>
+                  <hc-heading level="3" className="flex items-center gap-1 mt-3 mb-5">
                     {fmt(totalHours)} hours total
-                  </p>
+                  </hc-heading>
                   <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
                 </div>
               </>
             )}
           </div>
-        </div>
+            {ship.original_time - ship.adjusted_time > 0 && (
+              <>
+                <div
+                  className="hc-reveal my-3 flex flex-col gap-1"
+                  style={reveal(9)}
+                >
+                  <hc-kicker>Adjusted Time</hc-kicker>
+                  <hc-heading level="3" className="flex items-center gap-1 mt-3 mb-5">
+                    {ship.adjusted_time.toFixed(2)} hours total
+                  </hc-heading>
+                  <AdjustedBar original_time={ship.original_time} adjusted_time={ship.adjusted_time} />
+                </div>
+              </>
+            )}
+          </div>
+            
       </hc-section>
 
       {ship.automated_review_status === "completed" && (
@@ -167,10 +220,10 @@ const Show = ({ ship, user }) => {
         <form className=" flex flex-col mb-4 gap-3">
                     <hc-heading level="5" className="">Audit Notes</hc-heading>
 
-          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add audit notes..." style={{ fontSize: "16px", focus: "none" }} value={ship.internal_audit_note}> </textarea>
+          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add audit notes..." style={{ fontSize: "16px", focus: "none" }} value={ship.internal_audit_note} rows="7"> </textarea>
           <hc-heading level="5" className="mt-7">Feedback</hc-heading>
 
-          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add audit notes..." style={{ fontSize: "16px", focus: "none" }} value={ship.internal_audit_note}> </textarea>
+          <textarea className="border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! text-xs px-2 py-2.5" placeholder="Add feedback..." style={{ fontSize: "16px", focus: "none" }}> </textarea>
           <div className="flex gap-3 mt-3 text-[16px] text-white">
           <button className="text-sm bg-(--hc-green)  py-1.5 w-sm mx-auto rounded-sm hover:bg-green-500">Approve</button>
           <button className="text-sm bg-(--hc-yellow) py-1.5 w-sm mx-auto rounded-sm hover:bg-yellow-500">Request Changes</button>

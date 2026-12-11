@@ -45,7 +45,7 @@ class ReviewProjectsJob < ApplicationJob
     GithubCommits.fetch(ship.github_url, since: start_time)
                  .map { |c| c.merge(committed_at: Time.iso8601(c[:committed_at])) }
                  .select { |c| c[:committed_at] <= end_time }
-                 .sort_by { |c| [c[:committed_at], c[:sha]] }
+                 .sort_by { |c| [ c[:committed_at], c[:sha] ] }
   end
 
   def attach_time(commits, client, projects, start_time)
