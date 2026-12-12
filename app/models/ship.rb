@@ -41,6 +41,5 @@ class Ship < ApplicationRecord
   #  original_time
   #  time_spent_per_file
 
-
-  validates :name, :description, :github_url, :demo_url, :hackatime_projects, :external_id, :thumbnail_url, :slack_id, presence: true
+  validates :name, :description, :github_url, :demo_url, :hackatime_projects, :external_ship_id, :external_project_id, :thumbnail_url, :slack_id, presence: true
 end

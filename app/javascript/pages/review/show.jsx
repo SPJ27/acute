@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CommitTable } from "../../components/CommitsTable";
+import FileTimeTree from "../../components/FileTimeTree";
 
 const reveal = (i) => ({ "--i": i });
 
@@ -95,7 +96,7 @@ const AdjustedBar = ({ original_time, adjusted_time }) => {
       <div className="flex justify-between text-sm text-(--hc-muted)">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-(--hc-blue)" />
-          Awarded Time {pct(awardedPts)}% · {fmt(adjusted).toFixed(2)}h
+          Awarded Time {pct(awardedPts)}%
         </span>
       </div>
     </div>
@@ -108,7 +109,7 @@ const Show = ({ ship, user }) => {
 
   return (
     <div className="mx-auto flex w-full flex-col py-12 lg:h-dvh lg:flex-row">
-      <hc-section className="min-h-0 min-w-0 lg:flex-4 lg:overflow-y-auto">
+      <hc-section className="min-h-0 min-w-0 lg:flex-4 h-200 lg:overflow-y-auto">
         <div className="flex flex-col gap-4">
           <hc-kicker className="hc-reveal" style={reveal(0)}>
             Reviewing
@@ -210,6 +211,13 @@ const Show = ({ ship, user }) => {
 
       {ship.automated_review_status === "completed" && (
         <hc-section className="min-h-0 min-w-0 lg:flex-6 ">
+          {ship.time_spent_per_file && ship.time_spent_per_file.length > 0 && (
+            <>
+              <FileTimeTree files={ship.time_spent_per_file} />
+              <hr className="m-0 my-4" />
+            </>
+          )}
+
           <div className="flex flex-col gap-3 lg:overflow-y-auto">
             <hc-heading level="5">Commits ({ship.commits && ship.commits.length})</hc-heading>
             {ship.commits && <CommitTable commits={ship.commits.sort((a, b) => new Date(b.committed_at) - new Date(a.committed_at))} />}

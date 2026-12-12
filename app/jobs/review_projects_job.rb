@@ -33,6 +33,7 @@ class ReviewProjectsJob < ApplicationJob
       adjusted_time: commits_adjusted_time / 3600.0,
       internal_audit_note: "Coding time for each commit was limited to a maximum of 3 hours. #{(time_removed / 3600.0).round(2)} hours were removed from the total coding time due to this adjustment.",
       automated_review_completed_at: Time.now.utc,
+      manual_verification_status: "pending",
       automated_review_status: "completed"
     )
 

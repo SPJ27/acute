@@ -13,7 +13,8 @@ class ReviewController < ApplicationController
         description: ship.description,
         thumbnail_url: ship.thumbnail_url,
         automated_review_status: ship.automated_review_status,
-        manual_verification_status: ship.manual_verification_status
+        manual_verification_status: ship.manual_verification_status,
+        created_at: ship.created_at,
       }.merge(submitter_for(ship, profiles[ship.slack_id]))
     end
 

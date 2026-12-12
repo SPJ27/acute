@@ -14,7 +14,7 @@ module Api
     end
 
     def index
-      ship = Ship.find_by(external_id: params[:id])
+      ship = Ship.find_by(external_ship_id: params[:id])
       return render json: { error: "Ship not found" }, status: :not_found unless ship
 
       payload = {
@@ -37,7 +37,8 @@ module Api
           :description,
           :demo_url,
           :github_url,
-          :external_id,
+          :external_ship_id,
+          :external_project_id,
           :user_name,
           :email,
           :slack_id,
