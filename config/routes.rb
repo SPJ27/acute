@@ -32,6 +32,5 @@ Rails.application.routes.draw do
   resources :review, only: [ :show, :update ]
   namespace :api do
     resources :ships, only: [ :create, :update, :index ]
-    # resources :test, only: [ :index ]
   end
 end

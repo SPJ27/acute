@@ -21,7 +21,19 @@ class ReviewProjectsJob < ApplicationJob
 
     commits_original_time = commits.sum { |c| c["total_seconds"].to_i }
     commits_adjusted_time = commits.sum { |c| c["adjusted_seconds"].to_i }
-    time_removed = commits_original_time - commits_adjusted_time
+    commits_time_removed = commits_original_time - commits_adjusted_time
+
+    total_adjusted_time = commits_adjusted_time - (2/3) * data["ai_coding"]["seconds"].to_i
+    internal_audit_note = ""
+
+    if commits_time_removed > 0
+      internal_audit_note = "Coding time for each commit was limited to a maximum of 3 hours. #{(commits_time_removed / 3600.0).round(2)} hours were removed from the total coding time due to this adjustment."
+    end
+    if data["ai_coding"]["seconds"].to_i > 0
+      internal_audit_note += " Removed #{(data["ai_coding"]["seconds"].to_i / 3600.0).round(2)} hours of AI coding time from Total Adjusted Time due to AI coding time being excluded from the final adjusted time."
+    end
+
+    cost = 0
 
     ship.update!(
       original_time: data["total"]["hours"],
@@ -30,11 +42,12 @@ class ReviewProjectsJob < ApplicationJob
       time_spent_per_file: data["files"],
       hackatime_token: nil,
       commits: commits,
-      adjusted_time: commits_adjusted_time / 3600.0,
-      internal_audit_note: "Coding time for each commit was limited to a maximum of 3 hours. #{(time_removed / 3600.0).round(2)} hours were removed from the total coding time due to this adjustment.",
+      adjusted_time: total_adjusted_time/3600.0,
+      internal_audit_note: internal_audit_note,
       automated_review_completed_at: Time.now.utc,
       manual_verification_status: "pending",
-      automated_review_status: "completed"
+      automated_review_status: "completed",
+      cost: cost
     )
 
     Rails.logger.info("Reviewed projects for ship #{ship_id}: #{commits.size} commits")

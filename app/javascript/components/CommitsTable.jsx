@@ -5,23 +5,11 @@ const exactTime = (iso) => {
     : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
 };
 
-const formatDuration = (seconds) => {
-  const total = Math.round(Number(seconds));
-  if (!Number.isFinite(total) || total < 0) return "—";
-  if (total === 0) return "0s";
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
-  if (m > 0) return s ? `${m}m ${s}s` : `${m}m`;
-  return `${s}s`;
-};
-
 const TimeBadge = ({ total, adjusted }) => {
 
   return (
     <div className="flex items-center gap-1">
-    <input type="text" value={(adjusted/3600).toFixed(1)} className="py-0 w-12 border border-(--hc-border) bg-(--hc-surface) text-xs leading-none tabular-nums focus:outline-none" />/<span>{(total/3600).toFixed(1)} hrs</span>
+    <input type="text" disabled value={(adjusted/3600).toFixed(1)} className="py-0 w-12 border border-(--hc-border) bg-(--hc-surface) text-xs leading-none tabular-nums focus:outline-none" />/<span>{(total/3600).toFixed(1)} hrs</span>
   </div>
   );
 };

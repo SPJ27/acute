@@ -13,6 +13,17 @@ module Api
       end
     end
 
+    def update
+      ship = Ship.find(params[:id])
+      if ship.update(ship_review_params.merge(manual_verification_completed_at: Time.now.utc))
+        render json: { message: "Ship updated successfully" },
+               status: :ok
+      else
+        render json: { error: ship.errors.full_messages },
+               status: :unprocessable_entity
+      end
+    end
+
     def index
       ship = Ship.find_by(external_ship_id: params[:id])
       return render json: { error: "Ship not found" }, status: :not_found unless ship
@@ -50,6 +61,15 @@ module Api
           { hackatime_projects: [] }
 
         ]
+      )
+    end
+
+    def ship_review_params
+      params.expect(
+          :manual_verification_status,
+          :public_justification,
+          :adjusted_time,
+          :internal_audit_note
       )
     end
   end
