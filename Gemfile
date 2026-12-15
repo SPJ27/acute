@@ -72,7 +72,7 @@ end
 
 gem "tailwindcss-rails", "~> 4.7"
 
-gem "faraday", "~> 2.15"
+gem "faraday", "~> 2.16"
 
 gem "slack-ruby-client", "~> 3.4"
 
