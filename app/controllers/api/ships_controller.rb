@@ -13,15 +13,7 @@ module Api
       end
     end
 
-    def update
-      ship = Ship.find(params[:id])
-      if ship.update(ship_review_params.merge(manual_verification_completed_at: Time.now.utc))
-        render json: { message: "Ship updated successfully" },
-               status: :ok
-      else
-        render json: { error: ship.errors.full_messages },
-               status: :unprocessable_entity
-      end
+    def review
     end
 
     def index

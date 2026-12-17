@@ -131,7 +131,7 @@ const Show = ({ ship }) => {
       ...values,
       manual_verification_status: status,
     }));
-    patch(`/ships/${ship.id}/review`, { preserveScroll: true });
+    patch(`/review/${ship.id}`, { preserveScroll: true });
   };
 
   return (
@@ -255,7 +255,26 @@ const Show = ({ ship }) => {
         </div>
 
         <div
-          className="hc-reveal mt-2 flex flex-col gap-1 text-sm"
+          className="hc-reveal my-2 flex flex-col gap-1 text-sm"
+          style={reveal(8)}
+        >
+          <hc-heading level="5">Submitter Info</hc-heading>
+          <div className="flex gap-2 mt-2.5">
+            <span className="text-(--hc-muted)">Submitter Name:</span>
+            <span>{ship.user_name}</span>
+          </div>
+          <div className="flex gap-2">
+            <span className="text-(--hc-muted)">Submitter Email:</span>
+            <span>{ship.email}</span>
+          </div>
+          <div className="flex gap-2">
+            <span className="text-(--hc-muted)">Submitter Slack ID:</span>
+            <span>{exactTime(ship.slack_id)}</span>
+          </div>
+        </div>
+
+        <div
+          className="hc-reveal mb-2 mt-5 flex flex-col gap-1 text-sm"
           style={reveal(8)}
         >
           <hc-heading level="5">Other Info</hc-heading>

@@ -31,6 +31,6 @@ Rails.application.routes.draw do
   end
   resources :review, only: [ :show, :update ]
   namespace :api do
-    resources :ships, only: [ :create, :update, :index ]
+    resources :ships, only: [ :create, :index ]
   end
 end
