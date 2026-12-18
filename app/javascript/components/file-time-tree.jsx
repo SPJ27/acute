@@ -344,7 +344,7 @@ const Row = ({ node, depth = 0, total, isOpen, onToggle, fullPath }) => {
       {...wrapperProps}
       title={title}
       className={
-        "flex w-full items-center gap-3 rounded-md border-0 bg-transparent py-1 pr-3 text-left text-sm text-(--hc-foreground) " +
+        "flex w-full items-center gap-3 rounded-md border-0 bg-transparent py-1 pr-3 text-left text-xs text-(--hc-foreground) " +
         "hover:bg-(--hc-surface-hover) " +
         (isFolder ? "cursor-pointer" : "")
       }
@@ -443,11 +443,11 @@ const FileTimeTree = ({ files }) => {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <hc-heading level="6">
+        <span className="text-lg font-medium leading-none">
           Files ({list.length}) · {formatDuration(total)}
-        </hc-heading>
+        </span>
 
-        <div className="flex items-center text-sm gap-2 tracking-tighter">
+        <div className="flex items-center text-xs gap-2 tracking-tighter">
           {view === "tree" && (
             <>
               <button
@@ -473,7 +473,7 @@ const FileTimeTree = ({ files }) => {
         </div>
       </div>
 
-      <div className="max-h-96 overflow-y-auto text-sm rounded-lg border border-(--hc-border) p-1">
+      <div className="max-h-96 overflow-y-auto text-xs rounded-lg border border-(--hc-border) p-1">
         {view === "tree" ? (
           <TreeNodes
             nodes={root.children}

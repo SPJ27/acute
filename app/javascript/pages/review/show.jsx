@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useForm } from "@inertiajs/react";
-import { CommitTable } from "../../components/CommitsTable";
-import FileTimeTree from "../../components/FileTimeTree";
+import { CommitTable } from "../../components/commits-table";
+import FileTimeTree from "../../components/file-time-tree";
 import { FaInfoCircle, FaChevronRight } from "react-icons/fa";
 import PreviousShips from "../../components/previous-ships";
+
 
 const exactTime = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
+    : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 };
 
-export const reveal = (i) => ({ "--i": i });
+const reveal = (i) => ({ "--i": i });
 
 const num = (v) => {
   const n = Number(typeof v === "object" && v !== null ? v.hours : v);
@@ -20,19 +21,7 @@ const num = (v) => {
 };
 
 const fmt = (v) => parseFloat(num(v).toPrecision(12));
-
 const pct = (v) => parseFloat(num(v).toFixed(2));
-
-const buttonClass =
-  "bg-(--hc-surface) text-(--hc-foreground) border border-(--hc-border) flex-1 py-1.5 px-3 flex gap-1.5 items-center justify-center rounded-md text-sm no-underline " +
-  "transition-[background-color,transform] duration-(--hc-duration-base) ease-(--hc-ease-out) " +
-  "hover:bg-(--hc-surface-hover) motion-safe:active:translate-y-0";
-
-const textareaClass =
-  "border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! px-2 py-2.5";
-
-const decisionClass =
-  "text-sm py-1.5 w-sm mx-auto rounded-sm disabled:opacity-50";
 
 const useReady = () => {
   const [ready, setReady] = useState(false);
@@ -43,35 +32,84 @@ const useReady = () => {
   return ready;
 };
 
-const InfoSection = ({ title, rows, className = "" }) => (
+
+const linkButtonClass =
+  "bg-(--hc-surface) text-(--hc-foreground) border border-(--hc-border) flex-1 py-1 px-2 flex gap-1.5 items-center justify-center rounded-md text-xs no-underline! " +
+  "transition-[background-color] duration-(--hc-duration-base) ease-(--hc-ease-out) hover:bg-(--hc-surface-hover)";
+
+const textareaClass =
+  "w-full border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! px-2 py-1.5 text-sm";
+
+const decisionClass =
+  "flex-1 text-xs font-medium py-2 rounded-md text-white disabled:opacity-50";
+
+const columnClass = "min-h-0 min-w-0 lg:overflow-y-auto lg:px-5";
+
+const Panel = ({ title, aside, delay = 0, className = "", children }) => (
+  <section
+    className={`hc-reveal flex flex-col gap-2 ${className}`}
+    style={reveal(delay)}
+  >
+    {(title || aside) && (
+      <div className="flex items-center justify-between gap-2">
+        {title && <hc-kicker>{title}</hc-kicker>}
+        {aside}
+      </div>
+    )}
+    {children}
+  </section>
+);
+
+const InfoSection = ({ title, rows, open = false, className = "" }) => (
   <details
-    className={`hc-reveal group text-sm border border-(--hc-border) rounded-md ${className}`}
+    open={open}
+    className={`hc-reveal group text-xs border border-(--hc-border) rounded-md ${className}`}
     style={reveal(8)}
   >
-    <summary className="flex cursor-pointer select-none list-none items-center justify-between rounded-md px-3 py-2 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
-      <hc-heading level="6">{title}</hc-heading>
+    <summary className="flex cursor-pointer select-none list-none items-center justify-between rounded-md px-2.5 py-3 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
+  <span className="text-sm font-medium leading-none">{title}</span>
       <FaChevronRight
         aria-hidden="true"
-        className="text-(--hc-muted) transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        className="text-[10px] text-(--hc-muted) transition-transform group-open:rotate-90 motion-reduce:transition-none"
       />
     </summary>
 
-    <dl className="m-0 flex flex-col gap-1 border-t border-(--hc-border) px-3 py-2.5">
+    <dl className="m-0 flex flex-col gap-1 border-t border-(--hc-border) px-2.5 py-2">
       {rows.map(([label, value]) => (
         <div key={label} className="flex flex-wrap gap-x-2">
           <dt className="text-(--hc-muted)">{label}:</dt>
-          <dd className="m-0 min-w-0 break-all">{value}</dd>
+          <dd className="m-0 min-w-0 break-all">{value ?? "-"}</dd>
         </div>
       ))}
     </dl>
   </details>
 );
 
+const Bar = ({ segments }) => {
+  const ready = useReady();
+  return (
+    <div className="flex h-2 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)">
+      {segments.map(({ color, width }) => (
+        <div
+          key={color}
+          className={`h-full ${color} transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none`}
+          style={{ width: ready ? `${width}%` : 0 }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const Legend = ({ color, children }) => (
+  <span className="flex items-center gap-1.5">
+    <span className={`h-2 w-2 rounded-full ${color}`} />
+    {children}
+  </span>
+);
+
 const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
   const ai = num(aiRaw);
   const human = num(humanRaw);
-  const ready = useReady();
-
   const total = ai + human;
   if (!total) return null;
 
@@ -79,31 +117,24 @@ const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
   const humanPct = 100 - aiPct;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        role="img"
-        aria-label={`${pct(humanPct)}% human coding, ${pct(aiPct)}% AI coding`}
-        className="flex h-3 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)"
-      >
-        <div
-          className="h-full bg-(--hc-blue) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
-          style={{ width: ready ? `${humanPct}%` : 0 }}
-        />
-        <div
-          className="h-full bg-(--hc-red) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
-          style={{ width: ready ? `${aiPct}%` : 0 }}
-        />
-      </div>
-
-      <div className="flex justify-between text-sm text-(--hc-muted)">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-blue)" />
+    <div
+      className="flex flex-col gap-1.5"
+      role="img"
+      aria-label={`${pct(humanPct)}% human coding, ${pct(aiPct)}% AI coding`}
+    >
+      <Bar
+        segments={[
+          { color: "bg-(--hc-blue)", width: humanPct },
+          { color: "bg-(--hc-red)", width: aiPct },
+        ]}
+      />
+      <div className="flex justify-between text-xs text-(--hc-muted)">
+        <Legend color="bg-(--hc-blue)">
           Human {pct(humanPct)}% · {fmt(human)}h
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-red)" />
+        </Legend>
+        <Legend color="bg-(--hc-red)">
           AI {pct(aiPct)}% · {fmt(ai)}h
-        </span>
+        </Legend>
       </div>
     </div>
   );
@@ -112,42 +143,29 @@ const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
 const AdjustedBar = ({ original_time, adjusted_time }) => {
   const original = num(original_time);
   const adjusted = num(adjusted_time);
-  const ready = useReady();
-
   if (!original) return null;
 
-  const awardedPts = Math.max(0, Math.min((adjusted / original) * 100, 100));
+  const awarded = Math.max(0, Math.min((adjusted / original) * 100, 100));
 
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        role="img"
-        aria-label={`Awarded Time: ${pct(awardedPts)}%`}
-        className="flex h-3 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)"
-      >
-        <div
-          className="h-full bg-(--hc-blue) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
-          style={{ width: ready ? `${awardedPts}%` : 0 }}
-        />
-      </div>
-
-      <div className="flex justify-between text-sm text-(--hc-muted)">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-(--hc-blue)" />
-          Awarded Time {pct(awardedPts)}%
-        </span>
+    <div
+      className="flex flex-col gap-1.5"
+      role="img"
+      aria-label={`Awarded time: ${pct(awarded)}%`}
+    >
+      <Bar segments={[{ color: "bg-(--hc-blue)", width: awarded }]} />
+      <div className="text-xs text-(--hc-muted)">
+        <Legend color="bg-(--hc-blue)">Awarded {pct(awarded)}%</Legend>
       </div>
     </div>
   );
 };
 
 
-
-
-
 const Show = ({ ship, previous_ships_project }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
+  const automatedDone = ship.automated_review_status === "completed";
 
   const { data, setData, transform, patch, processing, errors } = useForm({
     adjusted_time: num(ship.adjusted_time ?? ship.original_time).toFixed(2),
@@ -164,98 +182,126 @@ const Show = ({ ship, previous_ships_project }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full flex-col py-12 lg:h-dvh lg:flex-row">
-      <hc-section className="min-h-0 min-w-0 lg:flex-4">
-        <div className="flex flex-col gap-4">
-          <hc-kicker className="hc-reveal" style={reveal(0)}>
-            Reviewing
-          </hc-kicker>
-
-          <img
-            src={ship.thumbnail_url}
-            alt={ship.name}
-            className="hc-reveal w-full mb-3 max-w-xs aspect-video object-cover rounded-lg transition-transform duration-(--hc-duration-medium) ease-(--hc-ease-playful) motion-safe:hover:scale-[1.02]"
-            style={reveal(1)}
-          />
-
-          <div className="flex flex-col gap-2.5">
-            <hc-heading size={4} className="hc-reveal" style={reveal(2)}>
+    <div className="mx-auto grid w-full gap-8 py-6 px-5 lg:h-dvh lg:grid-cols-[19rem_minmax(0,1fr)_22rem] lg:gap-0">
+      <div className={`${columnClass} lg:border-r lg:border-(--hc-border) lg:pl-0`}>
+        <div className="flex flex-col gap-4 pb-6">
+          <Panel title="Reviewing" delay={0}>
+            <img
+              src={ship.thumbnail_url}
+              alt={ship.name}
+              className="w-full aspect-video object-cover rounded-md"
+            />
+            <hc-heading level={4} className="mt-3">
               {ship.name}
             </hc-heading>
-
-            <p
-              className="hc-reveal text-sm text-(--hc-muted) flex items-center gap-2"
-              style={reveal(3)}
-            >
+            <p className="m-0 flex items-center gap-2 text-xs text-(--hc-muted)">
               <img
                 src={ship.profile_picture}
-                alt={ship.display_name}
-                className="w-5 h-5 rounded-full"
+                alt=""
+                className="h-4 w-4 rounded-full"
               />
               {ship.display_name}
             </p>
-
-            <p
-              className="hc-reveal text-base text-(--hc-muted)"
-              style={reveal(4)}
-            >
-              {ship.description}
-            </p>
-
-            <div className="hc-reveal flex gap-2 w-full" style={reveal(5)}>
+            <p className="m-0 text-sm text-(--hc-muted)">{ship.description}</p>
+            <div className="flex gap-2 ">
               <a
-                className={buttonClass}
-                style={{ textDecoration: "none" }}
+                className={linkButtonClass}
                 href={ship.github_url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <hc-icon glyph="github" size={20}></hc-icon>
+                <hc-icon glyph="github" size={16}></hc-icon>
                 GitHub
               </a>
               <a
-                className={buttonClass}
-                style={{ textDecoration: "none" }}
+                className={linkButtonClass}
                 href={ship.demo_url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <hc-icon glyph="external" size={20}></hc-icon>
+                <hc-icon glyph="external" size={16}></hc-icon>
                 Demo
               </a>
             </div>
+          </Panel>
 
-            <hr className="hc-reveal m-0" style={reveal(6)} />
+          <Panel title="AI Declaration" delay={2} className="flex flex-col gap-1.5 mt-4">
+            <p className="m-0 text-xs text-(--hc-muted)">
+              {ship.ai_declaration || "None provided."}
+            </p>
+          </Panel>
 
-            <div className="hc-reveal flex flex-col gap-1.5" style={reveal(7)}>
-              <hc-heading level="5">AI Declaration</hc-heading>
-              <p className="text-sm text-(--hc-muted)">{ship.ai_declaration}</p>
-            </div>
+          {totalHours > 0 && (
+            <Panel title="Time Spent" delay={3}>
+              <hc-heading level="4" className="m-0">
+                {fmt(totalHours)} hours
+              </hc-heading>
+              <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
+            </Panel>
+          )}
 
-            {totalHours > 0 && (
-              <div className="hc-reveal my-3 flex flex-col" style={reveal(9)}>
-                <hc-kicker>Time Spent</hc-kicker>
-                <hc-heading
-                  level="3"
-                  className="flex items-center gap-1 mt-3 mb-5"
-                >
-                  {fmt(totalHours)} hours total
-                </hc-heading>
-                <UsageBar ai={ship.ai_coding} human={ship.human_coding} />
-              </div>
-            )}
+          <div className="flex flex-col mt-4 gap-2">
+            <InfoSection
+              title="Submitter Info"
+              rows={[
+                ["Name", ship.user_name],
+                ["Email", ship.email],
+                ["Slack ID", ship.slack_id],
+              ]}
+            />
+            <InfoSection
+              title="Other Info"
+              rows={[
+                ["External Project ID", ship.external_project_id],
+                ["External Ship ID", ship.external_ship_id],
+                ["Hackatime Start", exactTime(ship.hackatime_start_date)],
+                ["Hackatime End", exactTime(ship.hackatime_end_date)],
+                ["Total Cost", `$${ship.cost}`],
+              ]}
+            />
           </div>
+        </div>
+      </div>
 
+      <div className={`${columnClass} lg:border-r lg:border-(--hc-border)`}>
+        <div className="flex flex-col gap-5 pb-6">
+          {automatedDone ? (
+            <>
+              {ship.time_spent_per_file?.length > 0 && (
+                <Panel title="Time per file" delay={1}>
+                  <FileTimeTree files={ship.time_spent_per_file} />
+                </Panel>
+              )}
+
+              {ship.commits && (
+                <Panel
+                  title={`Commits (${ship.commits.length})`}
+                  delay={2}
+                >
+                  <CommitTable
+                    commits={[...ship.commits].sort(
+                      (a, b) =>
+                        new Date(b.committed_at) - new Date(a.committed_at),
+                    )}
+                  />
+                </Panel>
+              )}
+            </>
+          ) : (
+            <p className="m-0 text-sm text-(--hc-muted)">
+              Automated review hasn't finished yet, so commits and file
+              breakdown aren't available.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ===== Column 3: the decision ===== */}
+      <div className="flex min-h-0 min-w-0 flex-col lg:pl-5">
+        <div className="flex flex-1 flex-col gap-5 pb-4 lg:overflow-y-auto lg:pr-1">
           {num(ship.original_time) > 0 && (
-            <div
-              className="hc-reveal my-3 flex flex-col gap-1"
-              style={reveal(9)}
-            >
-              <hc-kicker>Adjusted Time</hc-kicker>
-              <label
-                className="flex items-baseline gap-2 mt-3 mb-5"
-                style={{ fontSize: "34px" }}
-              >
+            <Panel title="Adjusted Time" delay={1}>
+              <label className="flex items-baseline gap-2 text-2xl">
                 <input
                   type="number"
                   min="0"
@@ -269,126 +315,81 @@ const Show = ({ ship, previous_ships_project }) => {
                   className="bg-transparent border-0 border-b border-dashed border-(--hc-border) p-0"
                   style={{ font: "inherit", fieldSizing: "content" }}
                 />
-                <span>hours total</span>
+                <span className="text-sm text-(--hc-muted)">hours</span>
               </label>
               <AdjustedBar
                 original_time={ship.original_time}
                 adjusted_time={data.adjusted_time}
               />
-                <p className="text-sm flex items-center gap-1 mt-4! text-black bg-yellow-200 px-3 py-2 rounded-sm">
-                  <FaInfoCircle className="text-black"/>Original Adjusted Time: {fmt(ship.adjusted_time.toFixed(2))} hours
-                </p>
-
-            </div>
-          )}
-        </div>
-
-        <InfoSection
-  title="Submitter Info"
-  className="my-2"
-  rows={[
-    ["Submitter Name", ship.user_name],
-    ["Submitter Email", ship.email],
-    ["Submitter Slack ID", ship.slack_id],
-  ]}
-/>
-
-<InfoSection
-  title="Other Info"
-  className="mb-2 mt-3"
-  rows={[
-    ["External Project ID", ship.external_project_id],
-    ["External Ship ID", ship.external_ship_id],
-    ["Hackatime Start Date", exactTime(ship.hackatime_start_date)],
-    ["Hackatime End Date", exactTime(ship.hackatime_end_date)],
-    ["Total Cost", `$${ship.cost}`],
-  ]}
-/>
-{previous_ships_project?.length > 0 && (
-  <PreviousShips ships={previous_ships_project} className="mb-2 mt-3" />
-)}
-      </hc-section>
-
-      {ship.automated_review_status === "completed" && (
-        <hc-section className="min-h-0 min-w-0 lg:flex-6">
-          {ship.time_spent_per_file?.length > 0 && (
-            <>
-              <FileTimeTree files={ship.time_spent_per_file} />
-              <hr className="m-0 my-4" />
-            </>
+              <p className="m-0 flex items-center gap-1.5 rounded-md bg-yellow-200 px-2.5 py-1.5 text-xs text-black">
+                <FaInfoCircle aria-hidden="true" />
+                Original adjusted time:{" "}
+                {fmt(ship.adjusted_time ?? ship.original_time)} hours
+              </p>
+            </Panel>
           )}
 
-          <div className="flex flex-col gap-3 lg:overflow-y-auto">
-            <hc-heading level="5">Commits ({ship.commits?.length})</hc-heading>
-            {ship.commits && (
-              <CommitTable
-                commits={[...ship.commits].sort(
-                  (a, b) => new Date(b.committed_at) - new Date(a.committed_at),
-                )}
-              />
-            )}
-          </div>
-          <hr className="hc-reveal m-0" style={reveal(6)} />
+          {previous_ships_project?.length > 0 && (
+            <PreviousShips ships={previous_ships_project} />
+          )}
 
-          <div className="flex flex-col mb-4 gap-3">
-            <hc-heading level="5">Audit Notes</hc-heading>
+          <Panel title="Audit Notes" delay={4}>
             <textarea
               aria-label="Audit notes"
               className={textareaClass}
-              placeholder="Add audit notes..."
-              style={{ fontSize: "16px" }}
-              rows="7"
+              placeholder="Internal notes..."
+              rows={5}
               value={data.internal_audit_note}
               onChange={(e) => setData("internal_audit_note", e.target.value)}
             />
+          </Panel>
 
-            <hc-heading level="5" className="mt-7">
-              Feedback
-            </hc-heading>
+          <Panel title="Feedback" delay={5}>
             <textarea
               aria-label="Feedback"
               className={textareaClass}
-              placeholder="Add feedback..."
-              style={{ fontSize: "16px" }}
+              placeholder="Visible to the submitter..."
+              rows={4}
               value={data.public_justification}
               onChange={(e) => setData("public_justification", e.target.value)}
             />
+          </Panel>
 
-            {Object.entries(errors).map(([field, message]) => (
-              <p key={field} className="text-sm text-(--hc-red)">
-                {field.replaceAll("_", " ")}: {[].concat(message).join(", ")}
-              </p>
-            ))}
+          {Object.entries(errors).map(([field, message]) => (
+            <p key={field} className="m-0 text-xs text-(--hc-red)">
+              {field.replaceAll("_", " ")}: {[].concat(message).join(", ")}
+            </p>
+          ))}
+        </div>
 
-            <div className="flex gap-3 mt-3 text-white">
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => decide("approved")}
-                className={`${decisionClass} bg-(--hc-green) hover:bg-green-500`}
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => decide("changes_requested")}
-                className={`${decisionClass} bg-(--hc-yellow) hover:bg-yellow-500`}
-              >
-                Request Changes
-              </button>
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => decide("rejected")}
-                className={`${decisionClass} bg-(--hc-red) hover:bg-red-600`}
-              >
-                Reject
-              </button>
-            </div>
-          </div>
-        </hc-section>
-      )}
+        {/* Always-visible action bar */}
+        <div className="flex gap-2 border-t border-(--hc-border) pb-2 pt-3">
+          <button
+            type="button"
+            disabled={processing || !automatedDone}
+            onClick={() => decide("approved")}
+            className={`${decisionClass} bg-(--hc-green) hover:bg-green-500`}
+          >
+            Approve
+          </button>
+          <button
+            type="button"
+            disabled={processing || !automatedDone}
+            onClick={() => decide("changes_requested")}
+            className={`${decisionClass} bg-(--hc-yellow) hover:bg-yellow-500`}
+          >
+            Request Changes
+          </button>
+          <button
+            type="button"
+            disabled={processing || !automatedDone}
+            onClick={() => decide("rejected")}
+            className={`${decisionClass} bg-(--hc-red) hover:bg-red-600`}
+          >
+            Reject
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

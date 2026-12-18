@@ -40,7 +40,7 @@ export const CommitTable = ({ commits }) => {
             >
               {c.sha.slice(0, 7)}
             </a>
-            <p className="m-0! min-w-0 text-sm leading-snug! wrap-break-word text-(--hc-foreground)">
+            <p className="m-0! min-w-0 text-xs leading-snug! wrap-break-word text-(--hc-foreground)">
               {c.message}
             </p>
             <span className="flex items-center gap-2.5 whitespace-nowrap font-mono text-xs leading-snug! tabular-nums">

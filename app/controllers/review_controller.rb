@@ -34,7 +34,7 @@ class ReviewController < ApplicationController
     render inertia: {
       ship: ship.as_json.merge(submitter_for(ship, profile)),
       user: current_user_payload,
-      previous_ships_project: previous_ships.as_json(only: [ :id, :name, :created_at, :manual_verification_status ])
+      previous_ships_project: previous_ships.as_json(only: [ :id, :name, :created_at, :manual_verification_status, :internal_audit_note, :public_justification, :adjusted_time, :manual_verification_completed_at, :reviewed_by ])
     }
   end
 

@@ -1,31 +1,97 @@
-import {  Link } from "@inertiajs/react";
+import React from "react";
+import { Link } from "@inertiajs/react";
 import { FaChevronRight } from "react-icons/fa";
-import { reveal } from "../../javascript/pages/review/show.jsx";
+
+const reveal = (i) => ({ "--i": i });
+
 const STATUS_STYLES = {
   approved: "bg-(--hc-green)/15 text-(--hc-green)",
-  changes_requested: "bg-(--hc-yellow)/15 text-(--hc-yellow)",
+  changes_requested: "bg-(--hc-yellow)/15 text-yellow-700",
   rejected: "bg-(--hc-red)/15 text-(--hc-red)",
-  pending: "bg-(--hc-yellow)/15 text-(--hc-yellow)",
-    pending_automated: "bg-(--hc-cyan)/15 text-(--hc-cyan)",
 };
 
-const shortDate = (iso) => {
+const num = (v) => {
+  const n = Number(typeof v === "object" && v !== null ? v.hours : v);
+  return Number.isFinite(n) ? n : null;
+};
+
+const formatDate = (iso, withTime = false) => {
+  if (!iso) return null;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : d.toLocaleDateString(undefined, { dateStyle: "medium" });
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString(undefined, {
+    dateStyle: "medium",
+    ...(withTime ? { timeStyle: "short" } : {}),
+  });
 };
 
-const StatusBadge = ({ status }) => {
-  const label = status ? status.replaceAll("_", " ") : "pending";
+const StatusBadge = ({ status }) => (
+  <span
+    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+      STATUS_STYLES[status] ?? "bg-(--hc-surface-hover) text-(--hc-muted)"
+    }`}
+  >
+    {status ? status.replaceAll("_", " ") : "pending"}
+  </span>
+);
+
+const Field = ({ label, children }) =>
+  children ? (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-(--hc-muted)">{label}</dt>
+      <dd className="m-0 min-w-0 whitespace-pre-wrap break-words">{children}</dd>
+    </div>
+  ) : null;
+
+const ShipRow = ({ ship }) => {
+  const hours = num(ship.adjusted_time);
+
   return (
-    <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
-        STATUS_STYLES[status] ?? "bg-(--hc-surface-hover) text-(--hc-muted)"
-      }`}
-    >
-      {label}
-    </span>
+    <li>
+      <details className="group/ship rounded-md border border-(--hc-border)">
+        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-md px-2.5 py-2 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-medium">{ship.name}</span>
+            <span className="text-xs text-(--hc-muted)">
+              #{ship.id} · {formatDate(ship.created_at)}
+            </span>
+          </span>
+          <span className="flex items-center gap-2">
+            <StatusBadge status={ship.manual_verification_status} />
+            <FaChevronRight
+              aria-hidden="true"
+              className="text-xs text-(--hc-muted) transition-transform group-open/ship:rotate-90 motion-reduce:transition-none"
+            />
+          </span>
+        </summary>
+
+        <dl className="m-0 flex flex-col gap-3 border-t border-(--hc-border) px-3 py-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Adjusted time">
+              {hours !== null ? `${parseFloat(hours.toFixed(2))} hours` : null}
+            </Field>
+            <Field label="Reviewed by">{ship.reviewed_by}</Field>
+            <Field label="Reviewed at">
+              {formatDate(ship.manual_verification_completed_at, true)}
+            </Field>
+          </div>
+
+          <Field label="Audit note">{ship.internal_audit_note}</Field>
+          <Field label="Feedback to submitter">{ship.public_justification}</Field>
+
+          {!ship.manual_verification_status && (
+            <p className="m-0 text-xs text-(--hc-muted)">Not reviewed yet.</p>
+          )}
+
+          <Link
+            href={`/review/${ship.id}`}
+            className="text-xs text-(--hc-blue) no-underline hover:underline"
+          >
+            Open full review →
+          </Link>
+        </dl>
+      </details>
+    </li>
   );
 };
 
@@ -48,22 +114,9 @@ const PreviousShips = ({ ships, className = "" }) => (
       />
     </summary>
 
-    <ul className="m-0 flex list-none flex-col gap-1 border-t border-(--hc-border) p-1.5">
+    <ul className="m-0 flex list-none flex-col gap-1.5 border-t border-(--hc-border) p-1.5">
       {ships.map((s) => (
-        <li key={s.id}>
-          <Link
-            href={`/review/${s.id}`}
-            className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 no-underline! text-(--hc-foreground) transition-colors duration-(--hc-duration-base) hover:bg-(--hc-surface-hover)"
-          >
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate font-medium">{s.name}</span>
-              <span className="text-xs text-(--hc-muted)">
-                #{s.id} · {shortDate(s.created_at)}
-              </span>
-            </span>
-            <StatusBadge status={s.manual_verification_status} />
-          </Link>
-        </li>
+        <ShipRow key={s.id} ship={s} />
       ))}
     </ul>
   </details>
