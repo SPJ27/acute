@@ -23,10 +23,18 @@ class ReviewController < ApplicationController
 
   def show
     ship = Ship.find(params[:id])
+    previous_ships = if ship.external_project_id.present?
+      Ship.where(external_project_id: ship.external_project_id)
+          .where.not(id: ship.id)
+          .order(created_at: :desc)
+    else
+      Ship.none
+    end
     profile = ship.slack_id.present? ? slack_profile_for(ship.slack_id) : nil
     render inertia: {
       ship: ship.as_json.merge(submitter_for(ship, profile)),
-      user: current_user_payload
+      user: current_user_payload,
+      previous_ships_project: previous_ships.as_json(only: [ :id, :name, :created_at, :manual_verification_status ])
     }
   end
 

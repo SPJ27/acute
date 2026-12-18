@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "@inertiajs/react";
 import { CommitTable } from "../../components/CommitsTable";
 import FileTimeTree from "../../components/FileTimeTree";
-import { FaInfoCircle } from "react-icons/fa";
+import { FaInfoCircle, FaChevronRight } from "react-icons/fa";
+import PreviousShips from "../../components/previous-ships";
 
 const exactTime = (iso) => {
   const d = new Date(iso);
@@ -11,7 +12,7 @@ const exactTime = (iso) => {
     : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
 };
 
-const reveal = (i) => ({ "--i": i });
+export const reveal = (i) => ({ "--i": i });
 
 const num = (v) => {
   const n = Number(typeof v === "object" && v !== null ? v.hours : v);
@@ -41,6 +42,30 @@ const useReady = () => {
   }, []);
   return ready;
 };
+
+const InfoSection = ({ title, rows, className = "" }) => (
+  <details
+    className={`hc-reveal group text-sm border border-(--hc-border) rounded-md ${className}`}
+    style={reveal(8)}
+  >
+    <summary className="flex cursor-pointer select-none list-none items-center justify-between rounded-md px-3 py-2 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
+      <hc-heading level="6">{title}</hc-heading>
+      <FaChevronRight
+        aria-hidden="true"
+        className="text-(--hc-muted) transition-transform group-open:rotate-90 motion-reduce:transition-none"
+      />
+    </summary>
+
+    <dl className="m-0 flex flex-col gap-1 border-t border-(--hc-border) px-3 py-2.5">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex flex-wrap gap-x-2">
+          <dt className="text-(--hc-muted)">{label}:</dt>
+          <dd className="m-0 min-w-0 break-all">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </details>
+);
 
 const UsageBar = ({ ai: aiRaw, human: humanRaw }) => {
   const ai = num(aiRaw);
@@ -116,7 +141,11 @@ const AdjustedBar = ({ original_time, adjusted_time }) => {
   );
 };
 
-const Show = ({ ship }) => {
+
+
+
+
+const Show = ({ ship, previous_ships_project }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
 
@@ -254,51 +283,30 @@ const Show = ({ ship }) => {
           )}
         </div>
 
-        <div
-          className="hc-reveal my-2 flex flex-col gap-1 text-sm"
-          style={reveal(8)}
-        >
-          <hc-heading level="5">Submitter Info</hc-heading>
-          <div className="flex gap-2 mt-2.5">
-            <span className="text-(--hc-muted)">Submitter Name:</span>
-            <span>{ship.user_name}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">Submitter Email:</span>
-            <span>{ship.email}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">Submitter Slack ID:</span>
-            <span>{exactTime(ship.slack_id)}</span>
-          </div>
-        </div>
+        <InfoSection
+  title="Submitter Info"
+  className="my-2"
+  rows={[
+    ["Submitter Name", ship.user_name],
+    ["Submitter Email", ship.email],
+    ["Submitter Slack ID", ship.slack_id],
+  ]}
+/>
 
-        <div
-          className="hc-reveal mb-2 mt-5 flex flex-col gap-1 text-sm"
-          style={reveal(8)}
-        >
-          <hc-heading level="5">Other Info</hc-heading>
-          <div className="flex gap-2 mt-2.5">
-            <span className="text-(--hc-muted)">External Project ID:</span>
-            <span>{ship.external_project_id}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">External Ship ID:</span>
-            <span>{ship.external_ship_id}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">Hackatime Start Date:</span>
-            <span>{exactTime(ship.hackatime_start_date)}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">Hackatime End Date:</span>
-            <span>{exactTime(ship.hackatime_end_date)}</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="text-(--hc-muted)">Total Cost:</span>
-            <span>${ship.cost}</span>
-          </div>
-        </div>
+<InfoSection
+  title="Other Info"
+  className="mb-2 mt-3"
+  rows={[
+    ["External Project ID", ship.external_project_id],
+    ["External Ship ID", ship.external_ship_id],
+    ["Hackatime Start Date", exactTime(ship.hackatime_start_date)],
+    ["Hackatime End Date", exactTime(ship.hackatime_end_date)],
+    ["Total Cost", `$${ship.cost}`],
+  ]}
+/>
+{previous_ships_project?.length > 0 && (
+  <PreviousShips ships={previous_ships_project} className="mb-2 mt-3" />
+)}
       </hc-section>
 
       {ship.automated_review_status === "completed" && (
