@@ -49,10 +49,10 @@ const ShipRow = ({ ship }) => {
   return (
     <li>
       <details className="group/ship rounded-md border border-(--hc-border)">
-        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-md px-2.5 py-2 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-md px-2.5 py-1 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{ship.name}</span>
-            <span className="text-xs text-(--hc-muted)">
+            <span className="truncate m-0 font-sm text-sm">{ship.name}</span>
+            <span className="text-xs m-0 text-(--hc-muted)">
               #{ship.id} · {formatDate(ship.created_at)}
             </span>
           </span>
@@ -103,7 +103,7 @@ const PreviousShips = ({ ships, className = "" }) => (
   >
     <summary className="flex cursor-pointer select-none list-none items-center justify-between rounded-md px-3 py-2 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
       <span className="flex items-center gap-2">
-        <hc-heading level="6">Previous Ships</hc-heading>
+        <span className="m-0 text-sm font-medium">Previous Ships</span>
         <span className="rounded-full bg-(--hc-surface-hover) px-2 text-xs text-(--hc-muted)">
           {ships.length}
         </span>

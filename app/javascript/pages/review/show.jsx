@@ -5,7 +5,6 @@ import FileTimeTree from "../../components/file-time-tree";
 import { FaInfoCircle, FaChevronRight } from "react-icons/fa";
 import PreviousShips from "../../components/previous-ships";
 
-
 const exactTime = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
@@ -32,16 +31,18 @@ const useReady = () => {
   return ready;
 };
 
-
 const linkButtonClass =
   "bg-(--hc-surface) text-(--hc-foreground) border border-(--hc-border) flex-1 py-1 px-2 flex gap-1.5 items-center justify-center rounded-md text-xs no-underline! " +
   "transition-[background-color] duration-(--hc-duration-base) ease-(--hc-ease-out) hover:bg-(--hc-surface-hover)";
 
 const textareaClass =
-  "w-full border border-(--hc-border) bg-(--hc-bg) rounded-md outline-none! shadow-none! focus:outline-none! focus-visible:outline-none! focus:shadow-none! px-2 py-1.5 text-sm";
+  "w-full bg-(--hc-bg) rounded-md px-2 py-1.5 text-sm! " +
+  "border border-(--hc-border)! hover:border-(--hc-border)! focus:border-(--hc-border)! focus-visible:border-(--hc-border)! " +
+  "outline-none! focus:outline-none! focus-visible:outline-none! " +
+  "[box-shadow:none]! hover:[box-shadow:none]! focus:[box-shadow:none]! focus-visible:[box-shadow:none]!";
 
 const decisionClass =
-  "flex-1 text-xs font-medium py-2 rounded-md text-white disabled:opacity-50";
+  "flex-1 text-sm! py-1 rounded-md text-white! disabled:opacity-50";
 
 const columnClass = "min-h-0 min-w-0 lg:overflow-y-auto lg:px-5";
 
@@ -67,7 +68,7 @@ const InfoSection = ({ title, rows, open = false, className = "" }) => (
     style={reveal(8)}
   >
     <summary className="flex cursor-pointer select-none list-none items-center justify-between rounded-md px-2.5 py-3 hover:bg-(--hc-surface-hover) [&::-webkit-details-marker]:hidden">
-  <span className="text-sm font-medium leading-none">{title}</span>
+      <span className="text-sm font-medium leading-none">{title}</span>
       <FaChevronRight
         aria-hidden="true"
         className="text-[10px] text-(--hc-muted) transition-transform group-open:rotate-90 motion-reduce:transition-none"
@@ -161,7 +162,6 @@ const AdjustedBar = ({ original_time, adjusted_time }) => {
   );
 };
 
-
 const Show = ({ ship, previous_ships_project }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
@@ -183,7 +183,9 @@ const Show = ({ ship, previous_ships_project }) => {
 
   return (
     <div className="mx-auto grid w-full gap-8 py-6 px-5 lg:h-dvh lg:grid-cols-[19rem_minmax(0,1fr)_22rem] lg:gap-0">
-      <div className={`${columnClass} lg:border-r lg:border-(--hc-border) lg:pl-0`}>
+      <div
+        className={`${columnClass} lg:border-r lg:border-(--hc-border) lg:pl-0`}
+      >
         <div className="flex flex-col gap-4 pb-6">
           <Panel title="Reviewing" delay={0}>
             <img
@@ -225,7 +227,11 @@ const Show = ({ ship, previous_ships_project }) => {
             </div>
           </Panel>
 
-          <Panel title="AI Declaration" delay={2} className="flex flex-col gap-1.5 mt-4">
+          <Panel
+            title="AI Declaration"
+            delay={2}
+            className="flex flex-col gap-1.5 mt-4"
+          >
             <p className="m-0 text-xs text-(--hc-muted)">
               {ship.ai_declaration || "None provided."}
             </p>
@@ -274,10 +280,7 @@ const Show = ({ ship, previous_ships_project }) => {
               )}
 
               {ship.commits && (
-                <Panel
-                  title={`Commits (${ship.commits.length})`}
-                  delay={2}
-                >
+                <Panel title={`Commits (${ship.commits.length})`} delay={2}>
                   <CommitTable
                     commits={[...ship.commits].sort(
                       (a, b) =>
@@ -296,7 +299,6 @@ const Show = ({ ship, previous_ships_project }) => {
         </div>
       </div>
 
-      {/* ===== Column 3: the decision ===== */}
       <div className="flex min-h-0 min-w-0 flex-col lg:pl-5">
         <div className="flex flex-1 flex-col gap-5 pb-4 lg:overflow-y-auto lg:pr-1">
           {num(ship.original_time) > 0 && (
@@ -332,7 +334,7 @@ const Show = ({ ship, previous_ships_project }) => {
           {previous_ships_project?.length > 0 && (
             <PreviousShips ships={previous_ships_project} />
           )}
-
+ 
           <Panel title="Audit Notes" delay={4}>
             <textarea
               aria-label="Audit notes"
@@ -362,7 +364,6 @@ const Show = ({ ship, previous_ships_project }) => {
           ))}
         </div>
 
-        {/* Always-visible action bar */}
         <div className="flex gap-2 border-t border-(--hc-border) pb-2 pt-3">
           <button
             type="button"
@@ -376,7 +377,7 @@ const Show = ({ ship, previous_ships_project }) => {
             type="button"
             disabled={processing || !automatedDone}
             onClick={() => decide("changes_requested")}
-            className={`${decisionClass} bg-(--hc-yellow) hover:bg-yellow-500`}
+            className={`${decisionClass} text-xs! bg-(--hc-yellow) hover:bg-yellow-500`}
           >
             Request Changes
           </button>
