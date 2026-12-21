@@ -31,9 +31,11 @@ class ReviewController < ApplicationController
       Ship.none
     end
     profile = ship.slack_id.present? ? slack_profile_for(ship.slack_id) : nil
+    github_profile = GithubUser.new(ship.github_url.split("/")[3]).to_h
     render inertia: {
       ship: ship.as_json.merge(submitter_for(ship, profile)),
       user: current_user_payload,
+      github_profile: github_profile,
       previous_ships_project: previous_ships.as_json(only: [ :id, :name, :created_at, :manual_verification_status, :internal_audit_note, :public_justification, :adjusted_time, :manual_verification_completed_at, :reviewed_by ])
     }
   end

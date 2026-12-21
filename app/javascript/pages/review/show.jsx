@@ -4,6 +4,7 @@ import { CommitTable } from "../../components/commits-table";
 import FileTimeTree from "../../components/file-time-tree";
 import { FaInfoCircle, FaChevronRight } from "react-icons/fa";
 import PreviousShips from "../../components/previous-ships";
+import GithubProfile from "../../components/github-profile"
 
 const exactTime = (iso) => {
   const d = new Date(iso);
@@ -86,6 +87,13 @@ const InfoSection = ({ title, rows, open = false, className = "" }) => (
   </details>
 );
 
+const summarize = (obj, label = (k) => k) => {
+  const entries = Object.entries(obj ?? {});
+  return entries.length
+    ? entries.map(([key, n]) => `${label(key)}: ${n}`).join(", ")
+    : null;
+};
+
 const Bar = ({ segments }) => {
   const ready = useReady();
   return (
@@ -162,7 +170,7 @@ const AdjustedBar = ({ original_time, adjusted_time }) => {
   );
 };
 
-const Show = ({ ship, previous_ships_project }) => {
+const Show = ({ ship, github_profile, previous_ships_project }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
   const automatedDone = ship.automated_review_status === "completed";
@@ -265,6 +273,7 @@ const Show = ({ ship, previous_ships_project }) => {
                 ["Total Cost", `$${ship.cost}`],
               ]}
             />
+            <GithubProfile profile={github_profile} />
           </div>
         </div>
       </div>
@@ -273,13 +282,7 @@ const Show = ({ ship, previous_ships_project }) => {
         <div className="flex flex-col gap-5 pb-6">
           {automatedDone ? (
             <>
-              {ship.time_spent_per_file?.length > 0 && (
-                <Panel title="Time per file" delay={1}>
-                  <FileTimeTree files={ship.time_spent_per_file} />
-                </Panel>
-              )}
-
-              {ship.commits && (
+            {ship.commits && (
                 <Panel title={`Commits (${ship.commits.length})`} delay={2}>
                   <CommitTable
                     commits={[...ship.commits].sort(
@@ -289,6 +292,13 @@ const Show = ({ ship, previous_ships_project }) => {
                   />
                 </Panel>
               )}
+              {ship.time_spent_per_file?.length > 0 && (
+                <Panel title="Time per file" delay={1}>
+                  <FileTimeTree files={ship.time_spent_per_file} />
+                </Panel>
+              )}
+
+              
             </>
           ) : (
             <p className="m-0 text-sm text-(--hc-muted)">
