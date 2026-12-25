@@ -121,7 +121,7 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    faraday (2.15.1)
+    faraday (2.17.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -182,7 +182,7 @@ GEM
     jbuilder (2.15.1)
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
-    json (3.1.0)
+    json (3.3.2)
     jwt (3.3.0)
       base64
     kamal (2.12.0)
@@ -221,7 +221,7 @@ GEM
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
     mutex_m (0.3.0)
-    net-http (0.10.0)
+    net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-imap (0.6.8)
@@ -481,7 +481,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.2)
+    uri (1.1.4)
     useragent (0.16.11)
     version_gem (1.1.17)
     vite_rails (3.11.1)
@@ -524,7 +524,7 @@ DEPENDENCIES
   capybara
   debug
   dotenv-rails
-  faraday (~> 2.15)
+  faraday (~> 2.17)
   flipper (~> 1.5)
   flipper-active_record (~> 1.5)
   flipper-ui (~> 1.5)
