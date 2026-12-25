@@ -84,3 +84,5 @@ gem "vite_rails", "~> 3.11"
 gem "flipper", "~> 1.5"
 gem "flipper-active_record", "~> 1.5"
 gem "flipper-ui", "~> 1.5"
+
+gem "ruby_llm", "= 2.2.3"

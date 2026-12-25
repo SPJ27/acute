@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { FaChevronRight } from "react-icons/fa";
 
@@ -23,10 +24,12 @@ const langLabel = (key) =>
 
 const useReady = () => {
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
     const id = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(id);
   }, []);
+
   return ready;
 };
 
@@ -40,7 +43,7 @@ const Stat = ({ label, value }) => (
 );
 
 const Subhead = ({ children }) => (
-  <h4 className="m-0 text-[10px] font-medium uppercase tracking-wide text-(--hc-muted)">
+  <h4 className="m-0 text-[12px]! font-medium uppercase tracking-wide text-(--hc-muted)">
     {children}
   </h4>
 );
@@ -51,16 +54,17 @@ const YearChart = ({ years }) => {
 
   return (
     <div
-      className="flex flex-col gap-1"
+      className="flex flex-col gap-0.5 text-xs"
       role="img"
       aria-label={`Contributions per year: ${years
         .map(([y, n]) => `${y} ${nf.format(n)}`)
         .join(", ")}`}
     >
-      <div className="flex h-16 items-end gap-1">
+      <div className="flex h-10 items-end gap-0.5">
         {years.map(([year, n]) => {
           const isPeak = n === max;
           const height = n > 0 ? Math.max((n / max) * 100, 4) : 0;
+
           return (
             <div
               key={year}
@@ -77,11 +81,12 @@ const YearChart = ({ years }) => {
           );
         })}
       </div>
-      <div className="flex gap-1 border-t border-(--hc-border) pt-1">
+
+      <div className="flex gap-0.5 border-t border-(--hc-border) pt-0.5">
         {years.map(([year]) => (
           <span
             key={year}
-            className="min-w-0 flex-1 text-center text-[10px] text-(--hc-muted)"
+            className="min-w-0 flex-1 text-center text-[9px] text-(--hc-muted)"
           >
             &rsquo;{year.slice(-2)}
           </span>
@@ -96,14 +101,15 @@ const LanguageBars = ({ langs }) => {
   const max = Math.max(...langs.map(([, n]) => n), 1);
 
   return (
-    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
       {langs.map(([name, n]) => (
-        <li key={name} className="flex flex-col gap-0.5">
+        <li key={name} className="flex flex-col gap-0">
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate">{name}</span>
             <span className="tabular-nums text-(--hc-muted)">{n}</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)">
+
+          <div className="h-1 w-full overflow-hidden rounded-full bg-(--hc-surface-hover)">
             <div
               className="h-full rounded-full bg-(--hc-blue) transition-[width] duration-(--hc-duration-slow) ease-(--hc-ease-out) motion-reduce:transition-none"
               style={{ width: ready ? `${(n / max) * 100}%` : 0 }}
@@ -119,25 +125,37 @@ const GitHubProfile = ({ profile, username, open = false }) => {
   const contributions = Object.entries(profile?.contributions ?? {}).sort(
     ([a], [b]) => a.localeCompare(b),
   );
+
   const languages = Object.entries(
     profile?.reposwithlang ?? profile?.repos_with_lang ?? {},
   ).sort(([, a], [, b]) => b - a);
 
   const hasData = contributions.length > 0 || languages.length > 0;
 
-  const totalContributions = contributions.reduce((sum, [, n]) => sum + n, 0);
+  const totalContributions = contributions.reduce(
+    (sum, [, n]) => sum + n,
+    0,
+  );
+
   const totalRepos = languages.reduce((sum, [, n]) => sum + n, 0);
   const since = contributions[0]?.[0]?.replace(/^y/, "");
   const topLanguage = languages.find(([name]) => name !== "none")?.[0];
 
-  const years = contributions.map(([key, n]) => [key.replace(/^y/, ""), n]);
+  const years = contributions.map(([key, n]) => [
+    key.replace(/^y/, ""),
+    n,
+  ]);
 
   const shown = languages.slice(0, MAX_LANGS);
   const rest = languages.slice(MAX_LANGS);
+
   const displayLangs = [
     ...shown.map(([name, n]) => [langLabel(name), n]),
     ...(rest.length
-      ? [[`Other (${rest.length})`, rest.reduce((s, [, n]) => s + n, 0)]]
+      ? [[
+          `Other (${rest.length})`,
+          rest.reduce((s, [, n]) => s + n, 0),
+        ]]
       : []),
   ];
 
@@ -151,13 +169,14 @@ const GitHubProfile = ({ profile, username, open = false }) => {
         <span className="text-sm font-medium leading-none">
           User&rsquo;s GitHub Profile
         </span>
+
         <FaChevronRight
           aria-hidden="true"
           className="text-[10px] text-(--hc-muted) transition-transform group-open:rotate-90 motion-reduce:transition-none"
         />
       </summary>
 
-      <div className="flex flex-col gap-4 border-t border-(--hc-border) px-2.5 py-3">
+      <div className="flex flex-col gap-2.5 border-t border-(--hc-border) px-2.5 py-2">
         {!hasData ? (
           <p className="m-0 text-(--hc-muted)">
             GitHub data isn&rsquo;t available for this user.
@@ -178,14 +197,14 @@ const GitHubProfile = ({ profile, username, open = false }) => {
             </div>
 
             {years.length > 0 && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1">
                 <Subhead>Contributions by year</Subhead>
                 <YearChart years={years} />
               </div>
             )}
 
             {displayLangs.length > 0 && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1">
                 <Subhead>Repos by language</Subhead>
                 <LanguageBars langs={displayLangs} />
               </div>

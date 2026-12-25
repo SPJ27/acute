@@ -17,9 +17,6 @@ const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const timeAgo = (date) => {
   const seconds = Math.round((date.getTime() - Date.now()) / 1000);
   const units = [
-    ["year", 60 * 60 * 24 * 365],
-    ["month", 60 * 60 * 24 * 30],
-    ["week", 60 * 60 * 24 * 7],
     ["day", 60 * 60 * 24],
     ["hour", 60 * 60],
     ["minute", 60],
@@ -64,6 +61,7 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
           name="club"
           className="absolute left-1/2 -translate-x-1/2 w-128"
           placeholder="Search ships..."
+
         ></hc-input>
         <hc-nav-menu label={display_name} align="end">
           <a
@@ -152,9 +150,10 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
 
                   <td className="px-5 py-3 text-sm">
                     {created ? (
-                      <span title={created.toLocaleString()}>
-                        {timeAgo(created)}
-                      </span>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[15px] text-black">{timeAgo(created)}</span>
+                        <span className="text-[11px] text-neutral-500">{created.toLocaleString()}</span>
+                      </div>
                     ) : (
                       "N/A"
                     )}
