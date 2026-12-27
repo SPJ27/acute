@@ -33,7 +33,34 @@ class ReviewProjectsJob < ApplicationJob
       internal_audit_note += " Removed #{(data["ai_coding"]["seconds"].to_i / 3600.0).round(2)} hours of AI coding time from Total Adjusted Time due to AI coding time being excluded from the final adjusted time."
     end
 
-    cost = 0
+
+    chat = RubyLLM.chat(
+        model: "qwen/qwen3-32b",
+        provider: :openai,
+        assume_model_exists: true,
+      )
+
+    prompt = <<~PROMPT
+        Do you think the time spent on each file is reasonable, given the project is #{ship.name} and is described as #{ship.description}? Please provide a 2-3 lines justification.#{' '}
+        Total time spent: #{total_adjusted_time / 3600.0} hours
+        Here is the time spent on each file:
+        #{data["files"][1..20]}
+        Provide me a JSON response with the following keys:
+        {
+          "justification": "Your justification here",
+          "is_reasonable": true/false
+          "adjusted_time": "Adjusted time in hours"
+        }
+        Do not be too harsh in your judgement, and consider that the project may have been done by a beginner. If you think the time spent is reasonable, please provide a justification for why it is reasonable. If you think the time spent is not reasonable, please provide a justification for why it is not reasonable and suggest an adjusted time that would be more reasonable.
+      PROMPT
+
+      response = chat.ask(prompt)
+      original_response = response.raw.body
+
+content = JSON.parse(
+  response.content.gsub(/```json|```/, "").strip
+)
+
 
     ship.update!(
       original_time: data["total"]["hours"],
@@ -42,12 +69,12 @@ class ReviewProjectsJob < ApplicationJob
       time_spent_per_file: data["files"],
       hackatime_token: nil,
       commits: commits,
-      adjusted_time: total_adjusted_time/3600.0,
-      internal_audit_note: internal_audit_note,
+      adjusted_time: content["adjusted_time"],
+      internal_audit_note: internal_audit_note + '\n' +content["justification"],
       automated_review_completed_at: Time.now.utc,
       manual_verification_status: "pending",
       automated_review_status: "completed",
-      cost: cost
+      cost: original_response.dig("usage", "cost")
     )
 
     Rails.logger.info("Reviewed projects for ship #{ship_id}: #{commits.size} commits")
@@ -88,7 +115,7 @@ class ReviewProjectsJob < ApplicationJob
         "human_seconds" => human,
         "ai_seconds" => ai,
         "total_seconds" => total,
-        "adjusted_seconds" => total ? [10_800, total].min : nil,
+        "adjusted_seconds" => total ? [ 10_800, total ].min : nil,
         "author_avatar_url" => c[:author_avatar_url]
       }
     end
