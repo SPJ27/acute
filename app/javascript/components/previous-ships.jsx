@@ -97,7 +97,7 @@ const ShipRow = ({ ship }) => {
 
 const PreviousShips = ({ ships, className = "" }) => (
   <details
-    open
+    closed
     className={`hc-reveal group text-sm border border-(--hc-border) rounded-md ${className}`}
     style={reveal(8)}
   >

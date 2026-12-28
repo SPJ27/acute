@@ -1,4 +1,6 @@
 class ReviewController < ApplicationController
+  REVIEW_STATUSES = %w[approved changes_requested rejected].freeze
+
   def index
     scope = Ship.all
     scope = scope.where(manual_verification_status: params[:status]) if params[:status].present?
@@ -44,7 +46,55 @@ class ReviewController < ApplicationController
     @ship = Ship.find(params[:id])
   end
 
+  def update
+    ship = Ship.find(params[:id])
+    review = params.slice(
+      :manual_verification_status, :adjusted_time,
+      :internal_audit_note, :public_justification
+    ).permit!
+
+    errors = review_errors(ship, review)
+    return redirect_with_errors(ship, errors) if errors.any?
+
+    saved = ship.update(
+      review.to_h.merge(
+        manual_verification_completed_at: Time.current,
+        reviewed_by: current_user.slack_id
+      )
+    )
+
+    if saved
+      redirect_to root_path, status: :see_other
+    else
+      redirect_with_errors(ship, ship.errors.to_hash)
+    end
+  end
+
   private
+
+  def review_errors(ship, review)
+    errors = {}
+
+    unless ship.automated_review_status == "completed"
+      errors[:automated_review] = "has not finished yet"
+    end
+
+    unless REVIEW_STATUSES.include?(review[:manual_verification_status])
+      errors[:manual_verification_status] = "is not a valid decision"
+    end
+
+    hours = Float(review[:adjusted_time].to_s, exception: false)
+    unless hours&.finite? && hours >= 0
+      errors[:adjusted_time] = "must be a number, 0 or more"
+    end
+
+    errors
+  end
+
+  def redirect_with_errors(ship, errors)
+    redirect_to "/review/#{ship.id}", inertia: { errors: errors }, status: :see_other
+  end
+
 
   def slack_profile_for(slack_id)
     Rails.cache.fetch("slack_profile/#{slack_id}", expires_in: 1.hour) do

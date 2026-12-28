@@ -5,6 +5,7 @@ import FileTimeTree from "../../components/file-time-tree";
 import { FaInfoCircle, FaChevronRight } from "react-icons/fa";
 import PreviousShips from "../../components/previous-ships";
 import GithubProfile from "../../components/github-profile"
+import ReviewStatus from "../../components/review-status";
 
 const exactTime = (iso) => {
   const d = new Date(iso);
@@ -174,7 +175,7 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
   const tracked = num(ship.human_coding) + num(ship.ai_coding);
   const totalHours = tracked || num(ship.original_time);
   const automatedDone = ship.automated_review_status === "completed";
-
+  const locked = ship.manual_verification_status !== "pending"
   const { data, setData, transform, patch, processing, errors } = useForm({
     adjusted_time: num(ship.adjusted_time ?? ship.original_time).toFixed(2),
     internal_audit_note: ship.internal_audit_note ?? "",
@@ -320,6 +321,7 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
                   step="any"
                   aria-label="Adjusted hours"
                   value={data.adjusted_time}
+                  disabled={locked}
                   onChange={(e) => setData("adjusted_time", e.target.value)}
                   onBlur={(e) =>
                     setData("adjusted_time", num(e.target.value).toFixed(2))
@@ -344,11 +346,18 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
           {previous_ships_project?.length > 0 && (
             <PreviousShips ships={previous_ships_project} />
           )}
- 
+          {locked && (
+            <ReviewStatus
+              status={ship.manual_verification_status}
+              reviewer={ship.reviewed_by}
+              reviewedAt={ship.manual_verification_completed_at}
+            />
+          )}
           <Panel title="Audit Notes" delay={4}>
             <textarea
               aria-label="Audit notes"
-              className={textareaClass}
+              readOnly={locked}
+              className={`${textareaClass} ${locked ? "bg-(--hc-surface-hover)! cursor-not-allowed" : ""}`}
               placeholder="Internal notes..."
               rows={5}
               value={data.internal_audit_note}
@@ -359,7 +368,8 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
           <Panel title="Feedback" delay={5}>
             <textarea
               aria-label="Feedback"
-              className={textareaClass}
+              readOnly={locked}
+              className={`${textareaClass} ${locked ? "bg-(--hc-surface-hover)! cursor-not-allowed" : ""}`}
               placeholder="Visible to the submitter..."
               rows={4}
               value={data.public_justification}
@@ -374,12 +384,13 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
           ))}
         </div>
 
-        <div className="flex gap-2 border-t border-(--hc-border) pb-2 pt-3">
-          <button
-            type="button"
-            disabled={processing || !automatedDone}
-            onClick={() => decide("approved")}
-            className={`${decisionClass} bg-(--hc-green) hover:bg-green-500`}
+       {!locked && (
+          <div className="flex gap-2 border-t border-(--hc-border) pb-2 pt-3">
+            <button
+              type="button"
+              disabled={processing || !automatedDone}
+              onClick={() => decide("approved")}
+              className={`${decisionClass} bg-(--hc-green) hover:bg-green-500`}
           >
             Approve
           </button>
@@ -399,7 +410,7 @@ const Show = ({ ship, github_profile, previous_ships_project }) => {
           >
             Reject
           </button>
-        </div>
+        </div>)}
       </div>
     </div>
   );

@@ -70,7 +70,7 @@ content = JSON.parse(
       hackatime_token: nil,
       commits: commits,
       adjusted_time: content["adjusted_time"],
-      internal_audit_note: internal_audit_note + '\n' +content["justification"],
+internal_audit_note: [ internal_audit_note, content["justification"] ].reject(&:blank?).join("\n\n"),
       automated_review_completed_at: Time.now.utc,
       manual_verification_status: "pending",
       automated_review_status: "completed",
