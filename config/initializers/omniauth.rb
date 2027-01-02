@@ -1,7 +1,7 @@
 Rails.application.config.middleware.use OmniAuth::Builder do
   provider :hack_club,
-           ENV.fetch("HACKCLUB_CLIENT_ID"),
-           ENV.fetch("HACKCLUB_CLIENT_SECRET"),
+           ENV.fetch("HACKCLUB_CLIENT_ID", nil),
+           ENV.fetch("HACKCLUB_CLIENT_SECRET", nil),
            scope: "openid slack_id"
 end
 
