@@ -2,7 +2,7 @@
 service: acute
 
 # Name of the container image (use your-user/app-name on external registries).
-image: acute
+image: spj27/acute
 
 # Deploy to these servers.
 servers:
@@ -30,8 +30,9 @@ proxy:
 
 # Where you keep your container images.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
+  username: spj27
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
