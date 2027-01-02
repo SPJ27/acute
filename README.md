@@ -1,24 +1,33 @@
-# README
+# Acute
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+acute is an ai assisted review platform for hack club, although it is not being used, and does not have all of the features of an actual review system.
 
-Things you may want to cover:
+after a ysws sends a project info via api to acute, an ai agent goes through the info, hackatime time, etc. to write a basic justification.
 
-* Ruby version
+since it does not have hackatime admin token, it needs to be provided user's hackatime token.
 
-* System dependencies
+## Features
 
-* Configuration
+ - Pushing and fetching projects
+ - Shows user's previous ships on a project
+ - Shows user's github stats - like prev. contributions, repos by language, etc.
+ - Shares the data with agent, and generates justifications
+ - Shows full user info on review page
+ - Approve, reject, and request changes
+ - Show previous ships on a project
+ - See github commits with time spent on them, and time spent per file
+ - Cost of review (AI tokens cost)
+ - ...much more
 
-* Database creation
+## Stack
 
-* Database initialization
+ - Ruby on Rails
+ - React.js
+ - Inertia on Rails
+ - RubyLLM
+ - Slack Ruby Client
+ - Faraday
 
-* How to run the test suite
+## API Calls
 
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+ - 

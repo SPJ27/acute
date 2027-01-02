@@ -151,7 +151,7 @@ const Index = ({ ships, user: { display_name, profile_picture } }) => {
                   <td className="px-5 py-3 text-sm">
                     {created ? (
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[15px] text-black">{timeAgo(created)}</span>
+                        <span className="text-[15px] text-(--hc-foreground)">{timeAgo(created)}</span>
                         <span className="text-[11px] text-neutral-500">{created.toLocaleString()}</span>
                       </div>
                     ) : (
