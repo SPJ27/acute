@@ -7,3 +7,4 @@ end
 
 OmniAuth.config.allowed_request_methods = [ :post ]
 OmniAuth.config.logger = Rails.logger
+OmniAuth.config.full_host = "https://acute.spj.hackclub.app" if Rails.env.production?
