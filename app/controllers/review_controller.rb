@@ -64,6 +64,17 @@ class ReviewController < ApplicationController
     )
 
     if saved
+      SlackMessagesJob.perform_later(channel: ship.slack_id,
+     blocks: [
+                {
+                  "type": "section",
+                  "text": {
+                      "type": "mrkdwn",
+                      "text": "#{ship.manual_verification_status == "approved" && "Congratulations! "}Your ship *#{ship.name}* has been #{ship.manual_verification_status}#{ship.manual_verification_status == "approved" && " for #{ship.adjusted_time} hours"}."
+                  }
+                }
+              ]
+    )
       redirect_to root_path, status: :see_other
     else
       redirect_with_errors(ship, ship.errors.to_hash)
